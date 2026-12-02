@@ -28,8 +28,12 @@ class AssessmentQuestionInput(BaseModel):
     @model_validator(mode="after")
     def validate_choices(self):
         if self.answer_type == "multiple_choice":
-            if len(self.choices) < 2 or not self.correct_answer or self.correct_answer not in self.choices:
-                raise ValueError("Multiple-choice questions need at least two choices and a correct choice")
+            if len(self.choices) != 4 or len({choice.strip() for choice in self.choices}) != 4:
+                raise ValueError("Multiple-choice questions need four different options")
+            if not self.correct_answer or self.correct_answer not in self.choices:
+                raise ValueError("Select one of the four options as the correct answer")
+        elif self.choices or self.correct_answer is not None:
+            raise ValueError("Theoretical questions do not use options or an answer key")
         return self
 
 class AssessmentInput(BaseModel):
@@ -69,5 +73,5 @@ class StudentAssessmentSubmission(BaseModel):
     answers: list[StudentAssessmentAnswer] = Field(default_factory=list, max_length=100)
 
 class ManualGradeInput(BaseModel):
-    points_earned: float = Field(ge=0)
+    question_scores: dict[int, float]
     feedback: str = Field(default="", max_length=4000)

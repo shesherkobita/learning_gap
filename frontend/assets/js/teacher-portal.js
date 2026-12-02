@@ -137,10 +137,10 @@ async function loadClasses() {
         ? teacherClasses
             .map(
                 (c) =>
-                    `<article class="teacher-class-card"><div class="teacher-class-art"><span>▦</span><span class="class-status ${c.is_published ? 'published' : 'draft'}">${c.is_published ? 'Published' : 'Draft'}</span></div><div class="teacher-class-card-body"><span class="course-dept">${esc(c.department)} · ${esc(c.target_class)}</span><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="class-card-meta"><span>${c.student_count} students</span><span>${c.material_count} materials</span><span>${c.announcement_count} notices</span></div><div class="course-card-actions"><button class="button outline edit-class" data-id="${c.course_id}">Edit class</button><button class="button primary manage-class" data-id="${c.course_id}">Manage content</button></div><button class="publish-toggle" data-id="${c.course_id}">${c.is_published ? 'Unpublish class' : 'Publish class'}</button></div></article>`
+                    `<article class="teacher-class-card"><div class="teacher-class-art"><span>▦</span><span class="class-status ${c.is_published ? 'published' : 'draft'}">${c.is_published ? 'Published' : 'Draft'}</span></div><div class="teacher-class-card-body"><span class="course-dept">${esc(c.department)} · ${esc(c.target_class)}</span><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="class-card-meta"><span>${c.student_count} students</span><span>${c.material_count} materials</span><span>${c.announcement_count} notices</span></div><div class="course-card-actions"><button class="button outline edit-class" data-id="${c.course_id}">Edit course</button><button class="button primary manage-class" data-id="${c.course_id}">Manage course</button></div><button class="publish-toggle" data-id="${c.course_id}" data-published="${c.is_published}">${c.is_published ? 'Unpublish course' : 'Publish course'}</button></div></article>`
             )
             .join('')
-        : '<div class="empty-course"><span>▦</span><h3>No classes yet</h3><p>Create a class to add a syllabus, materials, announcements, and assessments.</p></div>';
+        : '<div class="empty-course"><span>▦</span><h3>No courses yet</h3><p>Add a course to set its grade, syllabus, learning materials, announcements, and assessments.</p></div>';
 
     root
         .querySelectorAll('.edit-class')
@@ -151,7 +151,8 @@ async function loadClasses() {
     root.querySelectorAll('.publish-toggle').forEach((b) =>
         b.addEventListener('click', async () => {
             try {
-                await api(`/api/teacher/classes/${b.dataset.id}/publish`, { method: 'PATCH' });
+                const published = b.dataset.published !== 'true';
+                await api(`/api/teacher/classes/${b.dataset.id}/publish?published=${published}`, { method: 'PATCH' });
                 await loadClasses();
                 toast('Class visibility updated');
             } catch (e) {
@@ -165,7 +166,7 @@ function editClass(id) {
     const form = $('#class-form');
     form.reset();
     const item = teacherClasses.find((c) => c.course_id === id);
-    $('#class-dialog-title').textContent = item ? 'Edit class' : 'Create a class';
+    $('#class-dialog-title').textContent = item ? 'Edit course' : 'Add a course';
     form.elements.course_id.value = item?.course_id || '';
     if (item) {
         for (const key of ['title', 'description', 'department', 'target_class', 'syllabus']) {
@@ -193,7 +194,7 @@ $('#class-form')?.addEventListener('submit', async (e) => {
         });
         $('#class-dialog').close();
         await loadClasses();
-        toast(id ? 'Class updated' : 'Class created as a draft');
+        toast(id ? 'Course updated' : 'Course added and published');
     } catch (err) {
         msg.textContent = err.message;
     }
@@ -270,19 +271,162 @@ async function saveClassContent(e, mode) {
 }
 
 let assessmentData = { assessments: [], classes: [] };
+let activeStudentAssessment = null;
 
 async function loadAssessments() {
     await profile();
-    const d = await api('/api/teacher/assessments');
-    assessmentData = d;
-
-    $('#assessment-course').innerHTML =
-        d.classes.map((c) => `<option value="${c.course_id}">${esc(c.title)}</option>`).join('') ||
-        '<option value="">Create a class first</option>';
-
-    const a = d.assessments;
-    $('#a-scheduled').textContent = a.filter((x) => x.is_published).length;
-    $('#a-submissions').textContent = a.reduce((n, x) => n + x.submission_count, 0);
-    $('#a-pending').textContent = a.reduce((n, x) => n + x.pending_count, 0);
-    $('#a-drafts').textContent = a.filter((x) => !x);
+    assessmentData = await api('/api/teacher/assessments');
+    const classes = assessmentData.classes;
+    $('#assessment-course').innerHTML = classes.map(c => `<option value="${c.course_id}">${esc(c.title)}</option>`).join('') || '<option value="">No classes available</option>';
+    const items = assessmentData.assessments;
+    $('#a-scheduled').textContent = items.filter(a => a.is_published).length;
+    $('#a-submissions').textContent = items.reduce((sum, a) => sum + Number(a.submission_count), 0);
+    $('#a-pending').textContent = items.reduce((sum, a) => sum + Number(a.pending_count), 0);
+    $('#a-drafts').textContent = items.filter(a => !a.is_published).length;
+    $('#assessment-rows').innerHTML = items.length ? items.map(a => `<tr>
+      <td>${esc(a.title)}</td><td>${esc(a.class_title)}</td><td>${esc(a.kind)}</td><td>${dateLabel(a.due_at)}</td>
+      <td>${a.submission_count}${a.pending_count ? ` <span class="pending-pill">${a.pending_count} pending</span>` : ''}</td>
+      <td><span class="class-status ${a.is_published ? 'published' : 'draft'}">${a.is_published ? 'Published' : 'Draft'}</span></td>
+      <td><button class="table-action view-submissions" data-id="${a.assessment_id}">Submissions</button><button class="table-action assessment-publish" data-id="${a.assessment_id}">${a.is_published ? 'Unpublish' : 'Publish'}</button></td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty-cell">No assessments created yet.</td></tr>';
+    $$('.view-submissions').forEach(b => b.addEventListener('click', () => viewSubmissions(Number(b.dataset.id))));
+    $$('.assessment-publish').forEach(b => b.addEventListener('click', async () => {
+        try { await api(`/api/teacher/assessments/${b.dataset.id}/publish`, { method: 'PATCH' }); await loadAssessments(); toast('Assessment status updated'); }
+        catch (e) { toast(e.message); }
+    }));
 }
+
+$('#new-assessment')?.addEventListener('click', () => {
+    $('#assessment-form').reset(); $('#question-builder').innerHTML = ''; $('#assessment-message').textContent = '';
+    const hasClasses = assessmentData.classes.length > 0;
+    $('#assessment-course').disabled = !hasClasses;
+    $('#assessment-class-needed').classList.toggle('hidden', hasClasses);
+    $('#assessment-save').disabled = !hasClasses;
+    $('#add-question').disabled = !hasClasses;
+    $('#assessment-dialog').showModal();
+});
+$('#add-question')?.addEventListener('click', addQuestionRow);
+
+function addQuestionRow() {
+    const root = $('#question-builder');
+    const row = document.createElement('section');
+    row.className = 'teacher-question-row';
+    row.innerHTML = `<div class="question-builder-head"><b>Question ${root.children.length + 1}</b><button type="button" class="remove-question">Remove</button></div>
+      <label>Question<textarea class="tq-prompt" required minlength="2" rows="2" placeholder="Write the question"></textarea></label>
+      <div class="dialog-two"><label>Question type<select class="tq-type"><option value="multiple_choice">MCQ</option><option value="short_answer">Theoretical</option></select></label><label>Points<input class="tq-points" type="number" min="0.1" step="0.1" value="1" required></label></div>
+      <div class="mcq-fields"><div class="dialog-two"><label>Option A<input class="tq-option" data-letter="A" required></label><label>Option B<input class="tq-option" data-letter="B" required></label><label>Option C<input class="tq-option" data-letter="C" required></label><label>Option D<input class="tq-option" data-letter="D" required></label></div>
+      <label>Correct option<select class="tq-correct"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></label></div>
+      <p class="muted-copy theoretical-note hidden">Students will write an answer. You will grade it manually after submission.</p>`;
+    root.append(row);
+    const type = row.querySelector('.tq-type');
+    const updateType = () => {
+        const isMcq = type.value === 'multiple_choice';
+        row.querySelector('.mcq-fields').classList.toggle('hidden', !isMcq);
+        row.querySelectorAll('.tq-option').forEach(input => input.required = isMcq);
+        row.querySelector('.theoretical-note').classList.toggle('hidden', isMcq);
+    };
+    type.addEventListener('change', updateType);
+    row.querySelector('.remove-question').addEventListener('click', () => { row.remove(); [...root.children].forEach((q, i) => q.querySelector('.question-builder-head b').textContent = `Question ${i + 1}`); });
+    updateType();
+}
+
+$('#assessment-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = Object.fromEntries(new FormData(form));
+    const questions = [...$$('.teacher-question-row')].map(row => {
+        const answer_type = row.querySelector('.tq-type').value;
+        const choices = answer_type === 'multiple_choice' ? [...row.querySelectorAll('.tq-option')].map(input => input.value.trim()) : [];
+        const correctLetter = row.querySelector('.tq-correct')?.value;
+        return { question_text: row.querySelector('.tq-prompt').value.trim(), answer_type, choices,
+            correct_answer: answer_type === 'multiple_choice' ? choices['ABCD'.indexOf(correctLetter)] : null,
+            points: Number(row.querySelector('.tq-points').value) };
+    });
+    if (!questions.length) { $('#assessment-message').textContent = 'Add at least one question.'; return; }
+    const payload = { course_id: Number(fd.course_id), title: fd.title, kind: fd.kind,
+        due_at: fd.due_at ? new Date(fd.due_at).toISOString() : null,
+        total_points: Number(fd.total_points), description: fd.description, rubric: fd.rubric, questions };
+    try {
+        await api('/api/teacher/assessments', { method: 'POST', body: JSON.stringify(payload) });
+        $('#assessment-dialog').close(); await loadAssessments(); toast('Assessment saved as a draft');
+    } catch (err) { $('#assessment-message').textContent = err.message; }
+});
+
+async function viewSubmissions(id) {
+    $('#submission-title').textContent = 'Assessment submissions';
+    $('#submission-list').innerHTML = '<div class="loading-line">Loading submissions…</div>';
+    $('#submission-dialog').showModal();
+    try {
+        const d = await api(`/api/teacher/assessments/${id}/submissions`);
+        $('#submission-list').innerHTML = d.submissions.length ? d.submissions.map(s => {
+            const responses = s.responses.map(q => {
+                const isMcq = q.answer_type === 'multiple_choice';
+                const isCorrect = isMcq && String(q.answer).trim().toLocaleLowerCase() === String(q.correct_answer).trim().toLocaleLowerCase();
+                return `<div class="submission-question"><b>${esc(q.question_text)}</b><small>${isMcq ? 'MCQ' : 'Theoretical'} · ${Number(q.points)} points</small><p><b>Student answer:</b> ${esc(q.answer)}</p>${isMcq ? `<p class="${isCorrect ? 'grade-correct' : 'grade-incorrect'}">${isCorrect ? 'Correct' : `Incorrect · Correct option: ${esc(q.correct_answer)}`}</p>` : ''}${!isMcq && s.status === 'submitted' ? `<label>Points earned (out of ${Number(q.points)})<input class="theory-score" data-qid="${q.question_id}" type="number" min="0" max="${Number(q.points)}" step="0.01" required></label>` : ''}</div>`;
+            }).join('');
+            return `<article class="submission-card"><div class="submission-head"><div><b>${esc(s.name)}</b><small>${esc(s.class)} · submitted ${dateLabel(s.submitted_at)}</small></div><span class="class-status ${s.status === 'graded' ? 'published' : 'draft'}">${esc(s.status)}</span></div>
+              ${responses}${s.status === 'submitted' ? `<form class="grade-submission-form" data-id="${s.submission_id}"><label>Feedback<textarea name="feedback" rows="2" placeholder="Feedback for student"></textarea></label><button class="button primary">Save theoretical grades</button></form>` : `<p class="submission-score">Final score: ${s.points_earned}/${s.total_points}</p><p>${esc(s.feedback || '')}</p>`}</article>`;
+        }).join('') : '<div class="empty-note">No submissions yet.</div>';
+        $$('.grade-submission-form').forEach(form => form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const question_scores = Object.fromEntries([...form.closest('.submission-card').querySelectorAll('.theory-score')].map(input => [input.dataset.qid, Number(input.value)]));
+            const feedback = new FormData(form).get('feedback');
+            try { await api(`/api/teacher/submissions/${form.dataset.id}/grade`, { method: 'PATCH', body: JSON.stringify({ question_scores, feedback }) }); await viewSubmissions(id); await loadAssessments(); toast('Submission graded'); }
+            catch (err) { toast(err.message); }
+        }));
+    } catch (err) { $('#submission-list').innerHTML = `<div class="empty-note">${esc(err.message)}</div>`; }
+}
+
+async function loadStudentAssessmentList() {
+    const root = $('#student-assessment-list');
+    try {
+        await profile();
+        const courseId = new URLSearchParams(location.search).get('course_id');
+        const d = await api('/api/student/assessments' + (courseId ? `?course_id=${encodeURIComponent(courseId)}` : ''));
+        root.innerHTML = d.assessments.length ? d.assessments.map(a => `<article class="teacher-class-card"><div class="teacher-class-art"><span>${a.kind === 'quiz' ? '▤' : '✎'}</span><span class="class-status ${a.status === 'graded' ? 'published' : a.status ? 'draft' : 'published'}">${esc(a.status || 'available')}</span></div><div class="teacher-class-card-body"><span class="course-dept">${esc(a.class_title)} · ${esc(a.kind)}</span><h3>${esc(a.title)}</h3><p>${esc(a.description || 'Complete and submit this assessment by its due date.')}</p><div class="class-card-meta"><span>Due ${dateLabel(a.due_at)}</span><span>${Number(a.total_points)} points</span>${a.points_earned !== null ? `<span>Score ${a.points_earned}</span>` : ''}</div>${a.status ? '' : `<button class="button primary open-student-assessment" data-id="${a.assessment_id}">Open assessment →</button>`}</div></article>`).join('') : '<div class="empty-course"><span>▣</span><h3>No assessments available</h3><p>Assessments appear here after your teacher publishes them for a course you are enrolled in.</p><a class="button outline" href="/student/courses">View My Courses</a></div>';
+        root.querySelectorAll('.open-student-assessment').forEach(b => b.addEventListener('click', () => openStudentAssessment(Number(b.dataset.id))));
+    } catch (err) {
+        root.innerHTML = `<div class="empty-course"><h3>Could not load assessments</h3><p>${esc(err.message)}</p></div>`;
+        throw err;
+    }
+}
+
+async function openStudentAssessment(id) {
+    try {
+        const d = await api(`/api/student/assessments/${id}`);
+        activeStudentAssessment = id;
+        $('#student-assessment-title').textContent = d.assessment.title;
+        $('#student-assessment-description').textContent = d.assessment.description || `${d.assessment.kind} · ${d.assessment.total_points} points · Due ${dateLabel(d.assessment.due_at)}`;
+        $('#student-assessment-questions').innerHTML = d.questions.map((q, i) => `<div class="quiz-question"><div class="question-number">QUESTION ${i + 1} <span>${Number(q.points)} points</span></div><h3>${esc(q.question_text)}</h3>${q.answer_type === 'multiple_choice' ? q.choices.map((choice, j) => `<label class="answer-choice"><input type="radio" name="question-${q.question_id}" value="${esc(choice)}"><span>${'ABCD'[j]}. ${esc(choice)}</span></label>`).join('') : `<label>Your answer<textarea name="question-${q.question_id}" required rows="3"></textarea></label>`}</div>`).join('');
+        $('#student-assessment-message').textContent = '';
+        $('#student-assessment-dialog').showModal();
+    } catch (err) { toast(err.message); }
+}
+
+$('#student-assessment-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const answers = [];
+    for (const block of $$('#student-assessment-questions .quiz-question')) {
+        const choice = block.querySelector('input[type="radio"]:checked');
+        const theory = block.querySelector('textarea[name^="question-"]');
+        const field = choice || theory;
+        if (!field || !field.value.trim()) { toast('Answer every question before submitting'); return; }
+        answers.push({ question_id: Number(field.name.replace('question-', '')), answer: field.value.trim() });
+    }
+    try {
+        const d = await api(`/api/student/assessments/${activeStudentAssessment}/submit`, { method: 'POST', body: JSON.stringify({ answers }) });
+        $('#student-assessment-dialog').close();
+        toast(d.status === 'graded' ? `Auto-graded: ${d.points_earned}/${d.total_points}` : 'Submitted for teacher grading');
+        await loadStudentAssessmentList();
+    } catch (err) { $('#student-assessment-message').textContent = err.message; }
+});
+
+(async () => {
+    try {
+        const page = document.body.dataset.page;
+        if (page === 'dashboard') await loadTeacherDashboard();
+        else if (page === 'classes') await loadClasses();
+        else if (page === 'assessments') await loadAssessments();
+        else if (location.pathname.endsWith('/student/assessments')) await loadStudentAssessmentList();
+    } catch (err) { toast(err.message); }
+})();

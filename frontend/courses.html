@@ -26,6 +26,7 @@
         <a class="nav-item active" href="/student/courses" aria-current="page">
           <span aria-hidden="true">▤</span>My courses
         </a>
+        <a class="nav-item" href="/student/assessments"><span aria-hidden="true">▣</span>Assessments</a>
         <a class="nav-item" href="/student/learning-gaps">
           <span aria-hidden="true">◉</span>Learning gaps
         </a>
@@ -144,6 +145,30 @@
         <div>
           <span class="eyebrow">COURSE IDEA</span>
           <h2 id="request-dialog-title">Request a course</h2>
-          <p>Tell your teachers what you’d like to learn.</p>
+          <p>Tell your teachers what you would like to learn.</p>
         </div>
-        <button type="button" class="dialog-close" data-close="
+        <button type="button" class="dialog-close" data-close="request-dialog" aria-label="Close">×</button>
+      </div>
+      <label>Course title<input name="title" required minlength="2" maxlength="150"></label>
+      <div class="dialog-two">
+        <label>Subject or department<input name="department" required minlength="2" maxlength="100"></label>
+        <label>Your grade or class<input id="request-class" name="target_class" required readonly></label>
+      </div>
+      <label>What should this course cover?<textarea name="description" required minlength="10" maxlength="2000" rows="3"></textarea></label>
+      <label>Why are you requesting it? (optional)<textarea name="reason" maxlength="1000" rows="2"></textarea></label>
+      <div class="form-message" id="request-message" role="alert"></div>
+      <button type="submit" class="button primary full">Send course request</button>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="course-dialog" aria-labelledby="detail-title">
+    <div class="dialog-heading">
+      <div><span class="eyebrow">COURSE DETAILS</span><h2 id="detail-title">Course</h2></div>
+      <button type="button" class="dialog-close" data-close="detail-dialog" aria-label="Close">×</button>
+    </div>
+    <div id="detail-content"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/js/courses.js"></script>
+</body>
+</html>

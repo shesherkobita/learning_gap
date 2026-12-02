@@ -43,6 +43,7 @@ function courseCard(c, enrolled) {
         <button class="button outline details-button" data-id="${c.course_id}" data-kind="${enrolled ? 'enrolled' : 'available'}">
           ${enrolled ? 'Continue learning' : 'View details'}
         </button>
+        ${enrolled ? `<a class="button primary" href="/student/assessments?course_id=${c.course_id}">Assessments</a>` : ''}
         ${enrolled ? '' : `<button class="button primary enroll-button" data-id="${c.course_id}">Enroll <span>→</span></button>`}
       </div>
     </div>

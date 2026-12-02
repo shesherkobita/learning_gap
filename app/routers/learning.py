@@ -107,7 +107,9 @@ def quiz_questions(request:Request,topic_id:int|None=None,db:Session=Depends(get
     options=db.execute(text("SELECT question_id,option_text FROM question_option WHERE question_id IN :ids ORDER BY question_id,sort_order").bindparams(bindparam("ids",expanding=True)),{"ids":[r["question_id"] for r in rows]}).mappings().all() if rows else []
     options_by_question={}
     for option in options: options_by_question.setdefault(option["question_id"],[]).append(option["option_text"])
-    topics=db.execute(text("SELECT DISTINCT t.topic_id,t.topic_name FROM student_response r JOIN topic t ON t.topic_id=r.topic_id ORDER BY t.topic_name")).mappings().all()
+    # Show the full topic catalog; performance is filled in only when this
+    # student has recorded quiz or assessment answers for a topic.
+    topics=db.execute(text("SELECT t.topic_id,t.topic_name FROM topic t ORDER BY t.topic_name")).mappings().all()
     performance={t["topic_id"]:t for t in topic_summary(db,account["student_id"])}
     enriched=[{**dict(t),"accuracy":performance.get(t["topic_id"],{}).get("accuracy"),"severity":performance.get(t["topic_id"],{}).get("severity","not assessed")} for t in topics]
     questions=[{**dict(r),"options":options_by_question.get(r["question_id"],[])} for r in rows]

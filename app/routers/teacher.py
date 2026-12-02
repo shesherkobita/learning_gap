@@ -38,8 +38,8 @@ def list_classes(request:Request,db:Session=Depends(get_db)):
 @router.post("/api/teacher/classes",status_code=201)
 def create_class(data:ClassInput,request:Request,db:Session=Depends(get_db)):
     teacher=teacher_account(request,db)
-    course_id=db.execute(text("INSERT INTO course(teacher_id,title,description,department,target_class,syllabus,is_published) VALUES (:tid,:title,:description,:department,:target,:syllabus,FALSE) RETURNING course_id"),{"tid":teacher["teacher_id"],"title":data.title,"description":data.description,"department":data.department,"target":data.target_class,"syllabus":data.syllabus}).scalar_one()
-    db.commit(); return {"course_id":course_id,"message":"Class created as a draft"}
+    course_id=db.execute(text("INSERT INTO course(teacher_id,title,description,department,target_class,syllabus,is_published) VALUES (:tid,:title,:description,:department,:target,:syllabus,TRUE) RETURNING course_id"),{"tid":teacher["teacher_id"],"title":data.title,"description":data.description,"department":data.department,"target":data.target_class,"syllabus":data.syllabus}).scalar_one()
+    db.commit(); return {"course_id":course_id,"is_published":True,"message":"Course created and published"}
 
 @router.put("/api/teacher/classes/{course_id}")
 def update_class(course_id:int,data:ClassInput,request:Request,db:Session=Depends(get_db)):
@@ -48,10 +48,10 @@ def update_class(course_id:int,data:ClassInput,request:Request,db:Session=Depend
     db.commit();return {"ok":True}
 
 @router.patch("/api/teacher/classes/{course_id}/publish")
-def publish_class(course_id:int,request:Request,db:Session=Depends(get_db)):
+def publish_class(course_id:int,request:Request,published:bool=True,db:Session=Depends(get_db)):
     teacher=teacher_account(request,db); owned_course(db,teacher["teacher_id"],course_id)
-    db.execute(text("UPDATE course SET is_published=NOT is_published,updated_at=CURRENT_TIMESTAMP WHERE course_id=:id"),{"id":course_id});db.commit()
-    return {"ok":True}
+    db.execute(text("UPDATE course SET is_published=:published,updated_at=CURRENT_TIMESTAMP WHERE course_id=:id"),{"published":published,"id":course_id});db.commit()
+    return {"ok":True,"is_published":published}
 
 @router.get("/api/teacher/classes/{course_id}/content")
 def class_content(course_id:int,request:Request,db:Session=Depends(get_db)):
@@ -104,17 +104,36 @@ def publish_assessment(assessment_id:int,request:Request,db:Session=Depends(get_
 def assessment_submissions(assessment_id:int,request:Request,db:Session=Depends(get_db)):
     teacher=teacher_account(request,db);owned_assessment(db,teacher["teacher_id"],assessment_id)
     rows=db.execute(text("SELECT s.submission_id,s.student_id,st.name,st.email,st.class,s.answers,s.points_earned,s.status,s.feedback,s.submitted_at,a.total_points FROM teacher_submission s JOIN student st ON st.student_id=s.student_id JOIN teacher_assessment a ON a.assessment_id=s.assessment_id WHERE s.assessment_id=:id ORDER BY s.submitted_at DESC"),{"id":assessment_id}).mappings().all()
-    return {"submissions":[dict(r) for r in rows]}
+    questions=db.execute(text("SELECT question_id,question_text,answer_type,choices,correct_answer,points FROM teacher_assessment_question WHERE assessment_id=:id ORDER BY question_id"),{"id":assessment_id}).mappings().all()
+    question_details={q["question_id"]:{**dict(q),"choices":json.loads(q["choices"]) if q["choices"] else []} for q in questions}
+    submissions=[]
+    for row in rows:
+        answers=json.loads(row["answers"] or "{}")
+        responses=[]
+        for qid,q in question_details.items():
+            if str(qid) in answers:
+                responses.append({**q,"answer":answers[str(qid)]})
+        submissions.append({**dict(row),"responses":responses})
+    return {"submissions":submissions}
 
 @router.patch("/api/teacher/submissions/{submission_id}/grade")
 def grade_submission(submission_id:int,data:ManualGradeInput,request:Request,db:Session=Depends(get_db)):
     teacher=teacher_account(request,db)
-    row=db.execute(text("SELECT s.submission_id,a.total_points FROM teacher_submission s JOIN teacher_assessment a ON a.assessment_id=s.assessment_id JOIN course c ON c.course_id=a.course_id WHERE s.submission_id=:id AND c.teacher_id=:tid"),{"id":submission_id,"tid":teacher["teacher_id"]}).mappings().first()
+    row=db.execute(text("SELECT s.submission_id,s.assessment_id,s.answers,a.total_points FROM teacher_submission s JOIN teacher_assessment a ON a.assessment_id=s.assessment_id JOIN course c ON c.course_id=a.course_id WHERE s.submission_id=:id AND c.teacher_id=:tid AND s.status='submitted'"),{"id":submission_id,"tid":teacher["teacher_id"]}).mappings().first()
     if not row:raise HTTPException(404,"Submission not found")
-    points=data.points_earned;feedback=data.feedback
-    if points<0 or points>float(row["total_points"]):raise HTTPException(422,"Score must be between zero and the assessment total")
-    db.execute(text("UPDATE teacher_submission SET points_earned=:points,status='graded',feedback=:feedback,graded_at=CURRENT_TIMESTAMP WHERE submission_id=:id"),{"points":points,"feedback":feedback,"id":submission_id});db.commit()
-    return {"ok":True}
+    questions=db.execute(text("SELECT question_id,answer_type,correct_answer,points FROM teacher_assessment_question WHERE assessment_id=:id ORDER BY question_id"),{"id":row["assessment_id"]}).mappings().all()
+    theoretical_raw=sum(float(q["points"]) for q in questions if q["answer_type"]=="short_answer")
+    total_raw=sum(float(q["points"]) for q in questions)
+    scale=float(row["total_points"])/total_raw if total_raw else 0
+    theoretical_questions={q["question_id"]:q for q in questions if q["answer_type"]=="short_answer"}
+    if set(data.question_scores)!=set(theoretical_questions):raise HTTPException(422,"Enter a score for every theoretical question")
+    if any(score<0 or score>float(theoretical_questions[qid]["points"]) for qid,score in data.question_scores.items()):raise HTTPException(422,"A theoretical score is outside the question's point range")
+    answers=json.loads(row["answers"] or "{}")
+    auto_raw=sum(float(q["points"]) for q in questions if q["answer_type"]=="multiple_choice" and answers.get(str(q["question_id"]),"").strip().casefold()==q["correct_answer"].strip().casefold())
+    theoretical_earned=sum(data.question_scores.values())
+    final_points=round((auto_raw+theoretical_earned)*scale,2)
+    db.execute(text("UPDATE teacher_submission SET points_earned=:points,status='graded',feedback=:feedback,graded_at=CURRENT_TIMESTAMP WHERE submission_id=:id"),{"points":final_points,"feedback":data.feedback,"id":submission_id});db.commit()
+    return {"ok":True,"auto_points":round(auto_raw*scale,2),"theoretical_points":round(theoretical_earned*scale,2),"points_earned":final_points,"total_points":float(row["total_points"])}
 
 @router.get("/api/teacher/gradebook")
 def gradebook(request:Request,course_id:int|None=None,db:Session=Depends(get_db)):
@@ -179,9 +198,16 @@ def teacher_reports(request:Request,course_id:int|None=None,db:Session=Depends(g
     return {"classes":[dict(r) for r in classes],"trend":[dict(r) for r in scores],"at_risk":[dict(r) for r in at_risk]}
 
 @router.get("/api/student/assessments")
-def student_assessments(request:Request,db:Session=Depends(get_db)):
+def student_assessments(request:Request,course_id:int|None=None,db:Session=Depends(get_db)):
     student=current(request,db,"student");sid=student["student_id"]
-    rows=db.execute(text("SELECT a.assessment_id,a.title,a.description,a.kind,a.due_at,a.total_points,c.title AS class_title,s.status,s.points_earned FROM teacher_assessment a JOIN course c ON c.course_id=a.course_id JOIN course_enrollment e ON e.course_id=c.course_id AND e.student_id=:sid LEFT JOIN teacher_submission s ON s.assessment_id=a.assessment_id AND s.student_id=:sid WHERE a.is_published=TRUE ORDER BY a.due_at NULLS LAST"),{"sid":sid}).mappings().all()
+    if course_id is not None and not db.execute(text("SELECT 1 FROM course_enrollment WHERE course_id=:course AND student_id=:sid"),{"course":course_id,"sid":sid}).first():raise HTTPException(404,"You are not enrolled in this course")
+    query="SELECT a.assessment_id,a.title,a.description,a.kind,a.due_at,a.total_points,c.title AS class_title,s.status,s.points_earned FROM teacher_assessment a JOIN course c ON c.course_id=a.course_id JOIN course_enrollment e ON e.course_id=c.course_id AND e.student_id=:sid LEFT JOIN teacher_submission s ON s.assessment_id=a.assessment_id AND s.student_id=:sid WHERE a.is_published=TRUE"
+    params={"sid":sid}
+    if course_id is not None:
+        query+=" AND c.course_id=:course"
+        params["course"]=course_id
+    query+=" ORDER BY a.due_at NULLS LAST"
+    rows=db.execute(text(query),params).mappings().all()
     return {"assessments":[dict(r) for r in rows]}
 
 @router.get("/api/student/assessments/{assessment_id}")
@@ -204,10 +230,11 @@ def submit_student_assessment(assessment_id:int,data:StudentAssessmentSubmission
     if set(answers)-set(by_id):raise HTTPException(422,"An answer refers to a question outside this assessment")
     if not questions or set(answers)!=set(by_id):raise HTTPException(422,"Answer every assessment prompt")
     if any(not answers[qid].strip() for qid in by_id):raise HTTPException(422,"Answers cannot be blank")
-    auto=assessment["kind"]=="quiz" and all(q["correct_answer"] is not None for q in questions)
-    earned=None
-    if auto:
-        raw=sum(float(q["points"]) for q in questions)
-        earned=round(float(assessment["total_points"])*sum(float(q["points"]) for q in questions if answers.get(q["question_id"],"").strip().casefold()==q["correct_answer"].strip().casefold())/raw,2)
-    submission_id=db.execute(text("INSERT INTO teacher_submission(assessment_id,student_id,answers,points_earned,status,graded_at) VALUES (:a,:s,:answers,:points,:status,:graded) RETURNING submission_id"),{"a":assessment_id,"s":sid,"answers":json.dumps(answers),"points":earned,"status":"graded" if auto else "submitted","graded":datetime.now(timezone.utc) if auto else None}).scalar_one();db.commit()
-    return {"submission_id":submission_id,"points_earned":earned,"total_points":float(assessment["total_points"]),"status":"graded" if auto else "submitted"}
+    raw_total=sum(float(q["points"]) for q in questions)
+    scale=float(assessment["total_points"])/raw_total if raw_total else 0
+    has_theoretical=any(q["answer_type"]=="short_answer" for q in questions)
+    auto_raw=sum(float(q["points"]) for q in questions if q["answer_type"]=="multiple_choice" and answers[q["question_id"]].strip().casefold()==q["correct_answer"].strip().casefold())
+    earned=None if has_theoretical else round(auto_raw*scale,2)
+    status="submitted" if has_theoretical else "graded"
+    submission_id=db.execute(text("INSERT INTO teacher_submission(assessment_id,student_id,answers,points_earned,status,graded_at) VALUES (:a,:s,:answers,:points,:status,:graded) RETURNING submission_id"),{"a":assessment_id,"s":sid,"answers":json.dumps(answers),"points":earned,"status":status,"graded":None if has_theoretical else datetime.now(timezone.utc)}).scalar_one();db.commit()
+    return {"submission_id":submission_id,"points_earned":earned,"auto_points":round(auto_raw*scale,2),"total_points":float(assessment["total_points"]),"status":"graded" if not has_theoretical else "submitted"}

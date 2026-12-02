@@ -18,7 +18,7 @@
             class="brand-accent">gap</span></span></a>
       <div class="side-label">TEACHING SPACE</div>
       <a class="nav-item " href="/teacher/dashboard"><span>⌂</span>Dashboard</a>
-      <a class="nav-item " href="/teacher/classes"><span>▦</span>Classes</a>
+      <a class="nav-item " href="/teacher/classes"><span>▦</span>Courses</a>
       <a class="nav-item active" href="/teacher/assessments"><span>▤</span>Assessments</a>
       <a class="nav-item " href="/teacher/gradebook"><span>▥</span>Gradebook & Students</a>
       <a class="nav-item " href="/teacher/reports"><span>◉</span>Reports</a>
@@ -98,20 +98,21 @@
                 <h2>Create an assessment</h2>
               </div><button type="button" class="dialog-close" data-close="assessment-dialog">×</button>
             </div><label>Class<select name="course_id" id="assessment-course" required></select></label>
+            <p id="assessment-class-needed" class="form-message hidden">Create a class before adding an assessment. <a href="/teacher/classes">Go to Classes →</a></p>
             <div class="dialog-two"><label>Title<input name="title" required></label><label>Type<select name="kind">
-                  <option value="quiz">Quiz (auto-grade)</option>
-                  <option value="assignment">Assignment (manual grading)</option>
+                  <option value="quiz">Quiz</option>
+                  <option value="assignment">Assignment</option>
                 </select></label></div>
             <div class="dialog-two"><label>Due date<input name="due_at" type="datetime-local"></label><label>Total
                 points<input name="total_points" type="number" min="1" value="100" required></label></div>
             <label>Description<textarea name="description" rows="2"></textarea></label><label>Custom rubric / grading
               notes<textarea name="rubric" rows="2"
                 placeholder="How will written work be evaluated?"></textarea></label>
+            <p class="muted-copy">Choose the course and assessment type, then add questions one at a time. MCQs are auto-graded; theoretical responses are graded by you.</p>
             <div class="question-builder-head"><b>Questions</b><button class="button outline" id="add-question"
                 type="button">＋ Add question</button></div>
             <div id="question-builder"></div>
-            <div class="form-message" id="assessment-message" role="alert"></div><button
-              class="button primary full">Save as draft</button>
+            <div class="form-message" id="assessment-message" role="alert"></div><button id="assessment-save" class="button primary full">Save as draft</button>
           </form>
         </dialog>
         <dialog id="submission-dialog" class="course-dialog teacher-dialog">
