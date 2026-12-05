@@ -1,0 +1,156 @@
+[
+  {
+    "id": "fractions-add-unlike-denominators-01",
+    "topic": "Fractions",
+    "skill": "Add fractions with unlike denominators",
+    "language": "bn",
+    "question": "১/২ + ১/৩ কত?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "২/৫",
+        "possible_misconception": {
+          "id": "add-numerators-and-denominators",
+          "description": "শিক্ষার্থী হয়তো লবের সঙ্গে লব এবং হরের সঙ্গে হর যোগ করেছে।",
+          "explanation": "আগে হর সমান করি। ১/২ = ৩/৬ এবং ১/৩ = ২/৬। এখন লব দুটি যোগ করি এবং হর ৬ রাখি। তাই উত্তর ৫/৬।",
+          "reassessment": {
+            "question": "১/৩ + ১/৪ কত? লব ও হর কীভাবে পেলে, তা দেখাও।",
+            "expected_answer": "৭/১২"
+          }
+        }
+      },
+      { "id": "b", "text": "৫/৬" },
+      { "id": "c", "text": "১/৬" }
+    ],
+    "correct_choice_id": "b"
+  },
+  {
+    "id": "fractions-add-unlike-denominators-02",
+    "topic": "Fractions",
+    "skill": "Add fractions with unlike denominators",
+    "language": "bn",
+    "question": "১/৪ + ১/৬ কত?",
+    "choices": [
+      { "id": "a", "text": "৫/১২" },
+      { "id": "b", "text": "১/১২" },
+      {
+        "id": "c",
+        "text": "২/১০",
+        "possible_misconception": {
+          "id": "add-numerators-and-denominators",
+          "description": "শিক্ষার্থী হয়তো লবের সঙ্গে লব এবং হরের সঙ্গে হর যোগ করেছে।",
+          "explanation": "৪ ও ৬-এর লসাগু ১২। তাই ১/৪ = ৩/১২ এবং ১/৬ = ২/১২। হর ১২ রেখে লব দুটি যোগ করলে উত্তর হয় ৫/১২।",
+          "reassessment": {
+            "question": "১/৬ + ১/৮ কত? লব ও হর কীভাবে পেলে, তা দেখাও।",
+            "expected_answer": "৭/২৪"
+          }
+        }
+      }
+    ],
+    "correct_choice_id": "a"
+  },
+  {
+    "id": "fractions-compare-unit-fractions-01",
+    "topic": "Fractions",
+    "skill": "Compare unit fractions",
+    "language": "bn",
+    "question": "১/৩ ও ১/৫-এর মধ্যে কোনটি বড়?",
+    "choices": [
+      {
+        "id": "a",
+        "text": "১/৫",
+        "possible_misconception": {
+          "id": "larger-denominator-means-larger-unit-fraction",
+          "description": "শিক্ষার্থী হয়তো ভেবেছে, হর বড় হলে ভগ্নাংশও বড় হয়।",
+          "explanation": "একই আকারের দুটি রুটি ভাবো। একটি ৩ সমান ভাগে আর অন্যটি ৫ সমান ভাগে কাটলে, ৩ ভাগের একটি টুকরা বড় হবে। তাই ১/৩ > ১/৫।",
+          "reassessment": {
+            "question": "১/৪ ও ১/৭-এর মধ্যে কোনটি বড়? কেন?",
+            "expected_answer": "১/৪"
+          }
+        }
+      },
+      { "id": "b", "text": "দুটিই সমান" },
+      { "id": "c", "text": "১/৩" }
+    ],
+    "correct_choice_id": "c",
+    "retry_hint": "একই আকারের একটি রুটিকে ৩ ভাগ করলে আর ৫ ভাগ করলে, কোন ভাগের টুকরা বড় হবে ভেবে দেখো।",
+    "follow_up_retry_hint": "একই আকারের রুটিকে ৪ ভাগ করলে আর ৭ ভাগ করলে, কোন ভাগের টুকরা বড় হবে ভেবে আবার চেষ্টা করো।"
+  },
+  {
+    "id": "fractions-subtract-unlike-denominators-01",
+    "topic": "Fractions",
+    "skill": "Subtract fractions with unlike denominators",
+    "language": "bn",
+    "question": "৩/৪ − ১/২ কত?",
+    "choices": [
+      { "id": "a", "text": "১/৪" },
+      {
+        "id": "b",
+        "text": "২/২",
+        "possible_misconception": {
+          "id": "subtract-numerators-and-denominators",
+          "description": "শিক্ষার্থী হয়তো লব থেকে লব আর হর থেকে হর বিয়োগ করেছে।",
+          "explanation": "আগে হর সমান করি। ১/২ = ২/৪। এখন ৩/৪ থেকে ২/৪ বিয়োগ করি। হর ৪ রেখে লব থেকে লব বিয়োগ করলে উত্তর হয় ১/৪।",
+          "reassessment": {
+            "question": "৫/৬ − ১/৩ কত? হর কীভাবে সমান করলে, তা দেখাও।",
+            "expected_answer": "১/২"
+          }
+        }
+      },
+      { "id": "c", "text": "২/৪" }
+    ],
+    "correct_choice_id": "a"
+  },
+  {
+    "id": "fractions-compare-unit-fractions-02",
+    "topic": "Fractions",
+    "skill": "Compare unit fractions",
+    "language": "bn",
+    "question": "১/৯ ও ১/৬-এর মধ্যে কোনটি বড়?",
+    "choices": [
+      { "id": "a", "text": "১/৬" },
+      {
+        "id": "b",
+        "text": "১/৯",
+        "possible_misconception": {
+          "id": "larger-denominator-means-larger-unit-fraction",
+          "description": "শিক্ষার্থী হয়তো ভেবেছে, হর বড় হলে ভগ্নাংশও বড় হয়।",
+          "explanation": "হর সমান করলে ১/৯ = ২/১৮ আর ১/৬ = ৩/১৮। একই আকারের ভাগের মধ্যে ৩টি ভাগ ২টি ভাগের চেয়ে বেশি। তাই ১/৬ > ১/৯।",
+          "reassessment": {
+            "question": "১/৮ ও ১/১০-এর মধ্যে কোনটি বড়? কেন?",
+            "expected_answer": "১/৮"
+          }
+        }
+      },
+      { "id": "c", "text": "দুটিই সমান" }
+    ],
+    "correct_choice_id": "a",
+    "retry_hint": "একই আকারের দুটি রুটির একটি ৯ ভাগ আর অন্যটি ৬ ভাগ করলে, কোনটির একটি টুকরা বড় হবে ভেবে দেখো।",
+    "follow_up_retry_hint": "একই আকারের দুটি রুটির একটি ৮ ভাগ আর অন্যটি ১০ ভাগ করলে, কোনটির একটি টুকরা বড় হবে ভেবে আবার চেষ্টা করো।"
+  },
+  {
+    "id": "fractions-subtract-unlike-denominators-02",
+    "topic": "Fractions",
+    "skill": "Subtract fractions with unlike denominators",
+    "language": "bn",
+    "question": "৪/৫ − ১/২ কত?",
+    "choices": [
+      { "id": "a", "text": "৩/১০" },
+      { "id": "b", "text": "৩/৫" },
+      {
+        "id": "c",
+        "text": "৩/৩",
+        "possible_misconception": {
+          "id": "subtract-numerators-and-denominators",
+          "description": "শিক্ষার্থী হয়তো লব থেকে লব আর হর থেকে হর বিয়োগ করেছে।",
+          "explanation": "৫ ও ২-এর লসাগু ১০। তাই ৪/৫ = ৮/১০ এবং ১/২ = ৫/১০। হর ১০ রেখে ৮ থেকে ৫ বিয়োগ করলে উত্তর হয় ৩/১০।",
+          "reassessment": {
+            "question": "৫/৮ − ১/৪ কত? হর কীভাবে সমান করলে, তা দেখাও।",
+            "expected_answer": "৩/৮"
+          }
+        }
+      }
+    ],
+    "correct_choice_id": "a"
+  }
+]
