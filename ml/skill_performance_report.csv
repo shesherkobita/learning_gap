@@ -1,0 +1,112 @@
+skill_id,skill_name,total_responses,correct_responses,students,accuracy
+1,Box and Whisker,3957,2980,505,75.31
+2,Circle Graph,6208,3248,616,52.32
+4,Histogram as Table or Graph,1804,1282,230,71.06
+5,Number Line,1895,1127,167,59.47
+8,Scatter Plot,1859,1616,354,86.93
+9,Stem and Leaf Plot,3828,2598,467,67.87
+10,Table,6834,5049,713,73.88
+11,Venn Diagram,5809,4116,552,70.86
+12,Mean,2939,1547,680,52.64
+13,Median,5783,3796,791,65.64
+14,Mode,1926,1687,572,87.59
+15,Range,4034,3072,769,76.15
+16,Counting Methods,4867,2451,444,50.36
+17,Probability of Two Distinct Events,7453,3719,452,49.9
+18,Probability of a Single Event,7029,5363,939,76.3
+21,Interior Angles Figures with More than 3 Sides,995,597,256,60.0
+22,Interior Angles Triangle,744,479,253,64.38
+24,Congruence,587,525,364,89.44
+25,Complementary and Supplementary Angles,1524,1049,458,68.83
+26,Angles on Parallel Lines Cut by a Transversal,278,223,140,80.22
+27,Pythagorean Theorem,6611,4150,283,62.77
+32,Nets of 3D Figures,280,266,229,95.0
+34,Unit Conversion Within a System,1477,798,361,54.03
+35,Effect of Changing Dimensions of a Shape Prportionally,1099,605,214,55.05
+39,Area Circle,1144,781,264,68.27
+40,Circumference ,1769,1215,256,68.68
+42,Perimeter of a Polygon,595,386,264,64.87
+43,Reading a Ruler or Scale,5,0,5,0.0
+46,Calculations with Similar Figures,5538,3797,379,68.56
+47,Conversion of Fraction Decimals Percents,18740,11946,1225,63.75
+48,Equivalent Fractions,2942,1507,426,51.22
+49,Ordering Positive Decimals,7317,5485,942,74.96
+50,Ordering Fractions,8539,6763,882,79.2
+51,Ordering Integers,3532,2782,490,78.77
+53,Ordering Real Numbers,1525,1028,192,67.41
+54,Rounding,951,673,229,70.77
+58,Addition Whole Numbers,4704,3579,988,76.08
+61,Division Fractions,4029,2715,724,67.39
+63,Estimation,1602,1266,215,79.03
+64,Fraction Of,607,504,288,83.03
+65,Least Common Multiple,3256,2117,367,65.02
+67,Multiplication Fractions,5547,3655,783,65.89
+69,Multiplication Whole Numbers,110,48,45,43.64
+70,Percent Of,9474,5648,1115,59.62
+74,Subtraction Whole Numbers,5770,4093,903,70.94
+75,Square Root,5670,4394,341,77.5
+77,Finding Percents,7640,4129,771,54.04
+79,Proportion,9049,5805,756,64.15
+80,Scale Factor,288,188,87,65.28
+81,Unit Rate,3315,1528,626,46.09
+82,Scientific Notation,1888,1435,270,76.01
+83,Divisibility Rules,2809,1773,274,63.12
+84,Prime Number,646,501,155,77.55
+85,Absolute Value,7127,5429,1000,76.18
+86,Exponents,2947,2234,619,75.81
+92,Pattern Finding ,5284,3503,447,66.29
+110,D.4.8-understanding-concept-of-probabilities,456,386,202,84.65
+163,Absolute Value,213,124,75,58.22
+165,Algebraic Simplification,90,36,15,40.0
+166,Algebraic Solving,389,143,88,36.76
+173,Choose an Equation from Given Information,89,73,41,82.02
+190,Intercept,89,73,41,82.02
+193,Linear Equations,89,73,41,82.02
+203,Percent Discount,47,11,29,23.4
+204,Percents,117,39,41,33.33
+217,Rate,91,34,39,37.36
+221,Slope,89,73,41,82.02
+276,Multiplication and Division Positive Decimals,1970,1527,348,77.51
+277,Addition and Subtraction Integers,12741,7635,1226,59.92
+278,Addition and Subtraction Positive Decimals,5012,2906,753,57.98
+279,Multiplication and Division Integers,6874,5415,900,78.78
+280,Addition and Subtraction Fractions,11334,7673,1353,67.7
+290,Reflection,459,171,176,37.25
+292,Rotations,427,58,163,13.58
+293,Translations,464,232,194,50.0
+294,Area Irregular Figure,750,406,194,54.13
+295,Area Parallelogram,115,106,95,92.17
+296,Area Rectangle,483,419,215,86.75
+297,Area Trapezoid,913,529,269,57.94
+298,Area Triangle,286,245,168,85.66
+299,Surface Area Cylinder,491,155,135,31.57
+301,Surface Area Rectangular Prism,1480,828,283,55.95
+303,Volume Cylinder,1285,715,304,55.64
+307,Volume Rectangular Prism,926,778,345,84.02
+308,Volume Sphere,774,459,184,59.3
+309,"Order of Operations +,-,/,* () positive reals",2339,1504,664,64.3
+310,Order of Operations All,3338,2053,651,61.5
+311,Equation Solving Two or Fewer Steps,17311,11183,961,64.6
+312,Equation Solving More Than Two Steps,4772,2985,412,62.55
+314,"Angles - Obtuse, Acute, and Right",305,183,11,60.0
+317,Greatest Common Factor,237,177,147,74.68
+321,Computation with Real Numbers,21,4,21,19.05
+322,Write Linear Equation from Ordered Pairs,949,521,223,54.9
+323,Write Linear Equation from Situation,1287,1112,223,86.4
+324,Recognize Linear Pattern,36,25,8,69.44
+325,Write Linear Equation from Graph,1983,813,332,41.0
+331,Finding Slope From Situation,9,3,2,33.33
+333,Finding Slope From Equation,102,74,6,72.55
+334,Finding Slope from Ordered Pairs,5,2,2,40.0
+340,Distributive Property,18,16,5,88.89
+343,Midpoint,32,21,30,65.62
+346,Polynomial Factors,392,254,13,64.8
+348,Recognize Quadratic Pattern,8,5,2,62.5
+350,Solving Systems of Linear Equations,234,45,22,19.23
+356,Quadratic Formula to Solve Quadratic Equation,32,4,14,12.5
+362,"Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable",77,51,6,66.23
+365,Interpreting Coordinate Graphs ,33,17,33,51.52
+368,Solving for a variable,1792,1111,307,62.0
+371,Simplifying Expressions positive exponents,108,70,5,64.81
+375,Solving Inequalities,1894,1127,166,59.5
+378,Solving Systems of Linear Equations by Graphing,353,230,20,65.16

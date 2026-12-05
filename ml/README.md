@@ -30,7 +30,9 @@ Run the regression checks with `& '.\.venv\Scripts\python.exe' -X utf8 '.\ml\che
 ASSISTments 2009-2010 Skill Builder dataset, corrected version.
 Official page: https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010
 
-The data files are not included because they are large (19 to 63 MB). Download the corrected file and place it in this folder as `skill_builder_data_corrected.csv`.
+The repository includes the cleaned and feature CSVs, chronological train/test and validation splits, and an aggregate skill report. The raw source CSV is available separately from the data provider. To rebuild the cleaned file, place the skill-row source in this folder as `skill_builder_data_corrected.csv`, or pass its path to `make_clean.py` as an argument. The cleaning script requires the source to have one `skill_id` per row.
+
+The two Random Forest model files use Git LFS. Run `git lfs pull` from the repository root after cloning if the model files were downloaded as pointers.
 
 ## Requirements
 
