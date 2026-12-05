@@ -1,6 +1,29 @@
 # ML component: next-answer prediction
 
-This folder predicts whether a student's next answer on a mathematics skill will be correct, using only their earlier answers on that same skill.
+This folder contains an ASSISTments next-answer prediction pipeline and a rule-based Bangla fractions prototype. The prediction models use earlier student and student-skill response history. The fractions prototype uses choice mappings from its own question bank.
+
+## Bangla fractions demo
+
+The [question bank](fractions_question_bank.json) contains six questions on addition, subtraction, and comparison. A mapped wrong choice is one observation of a possible misconception. When the same pattern appears on two or more questions, the quiz summary shows one worked explanation and a follow-up question in Bangla.
+
+From the repository root in PowerShell, run the repeated comparison case and check its simulated follow-up answer:
+
+```powershell
+& '.\.venv\Scripts\python.exe' -X utf8 '.\ml\summarize_fraction_quiz.py' '1:b' '2:a' '3:a' '4:a' '5:b' '6:a'
+& '.\.venv\Scripts\python.exe' -X utf8 '.\ml\demo_fraction_feedback.py' b --question 5 --follow-up '১/৮'
+```
+
+The [demo datasheet](fraction_demo_results.csv) contains 30 simulated responses. Use `QuestionNumber:SelectedChoice` from each demo ID to replay a case.
+
+| Case | Score | Expected summary and follow-up |
+| --- | --- | --- |
+| DEMO-01 | 4/6 | Repeated comparison pattern with a correct follow-up answer |
+| DEMO-02 | 5/6 | Single addition observation |
+| DEMO-03 | 5/6 | Incorrect choice with no mapped pattern |
+| DEMO-04 | 4/6 | Repeated subtraction pattern with a retry on the follow-up |
+| DEMO-05 | 6/6 | All correct with no mapped pattern |
+
+Run the regression checks with `& '.\.venv\Scripts\python.exe' -X utf8 '.\ml\check_fraction_question_bank.py'`. The fractions demo runs locally without a database. These simulated cases check the behavior of the rules and follow-up scoring. Evaluation with real students is future work.
 
 ## Data
 
