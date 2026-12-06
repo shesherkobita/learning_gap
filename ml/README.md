@@ -25,6 +25,15 @@ The [demo datasheet](fraction_demo_results.csv) contains 30 simulated responses.
 
 Run the regression checks with `& '.\.venv\Scripts\python.exe' -X utf8 '.\ml\check_fraction_question_bank.py'`. The fractions demo runs locally without a database. These simulated cases check the behavior of the rules and follow-up scoring. Evaluation with real students is future work.
 
+### Live quiz handoff
+
+1. Send the question `id`, prompt, and each choice's `id` and `text` to the quiz screen. Keep `correct_choice_id`, misconception mappings, and follow-up answer keys on the server until scoring. Save each submission as a question ID and selected choice ID. The terminal demo uses question numbers for convenience, while the question IDs stay stable if the bank is reordered.
+2. On submission, validate the choice against its question and accept each question at most once per attempt. Compare it with `correct_choice_id` to score the response. Count correct and attempted questions by `skill`.
+3. Group only mapped wrong answers by `possible_misconception.id`. Report the supporting question IDs. With one observation, show the possible pattern. With two or more, show one Bangla explanation and one `reassessment.question`. The terminal summary chooses the feedback from the last matching question in bank order.
+4. Check the follow-up fraction against `reassessment.expected_answer` using exact fraction equality. Accept Bangla digits and equivalent fractions. The current demo scores the final fraction, and a teacher can review the student's written reasoning.
+
+Use **DEMO-01** for a first integration check. Selecting `a` on `fractions-compare-unit-fractions-01` and `b` on `fractions-compare-unit-fractions-02` should yield two observations of the same possible misconception and one follow-up comparing `১/৮` with `১/১০`. The follow-up should accept `১/৮` and `2/16`.
+
 ## Data
 
 ASSISTments 2009-2010 Skill Builder dataset, corrected version.
