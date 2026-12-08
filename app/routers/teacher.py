@@ -5,12 +5,22 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.routers.dashboard import current
-from app.schemas.teacher import (ClassInput, MaterialInput, AnnouncementInput, AssessmentInput,
+from app.curriculum_enrollment import auto_enroll_curriculum_courses
+from app.schemas.teacher import (MaterialInput, AnnouncementInput, AssessmentInput,
     GradeEntryInput, GradeWeightsInput, StudentAssessmentSubmission, ManualGradeInput)
+from app.schemas.curriculum import CourseOfferInput, CourseOfferUpdateInput
 
 router = APIRouter(tags=["teacher portal"])
 
-def teacher_account(request, db): return current(request, db, "teacher")
+def teacher_account(request, db):
+    account = current(request, db, "teacher")
+    teacher = db.execute(
+        text("SELECT department FROM teacher WHERE teacher_id=:id"),
+        {"id": account["teacher_id"]},
+    ).mappings().first()
+    if not teacher:
+        raise HTTPException(404, "Teacher profile not found")
+    return {**dict(account), "department": teacher["department"]}
 
 def owned_course(db, teacher_id, course_id):
     row=db.execute(text("SELECT course_id,title FROM course WHERE course_id=:course AND teacher_id=:teacher"),{"course":course_id,"teacher":teacher_id}).mappings().first()
@@ -26,7 +36,7 @@ def owned_assessment(db, teacher_id, assessment_id):
 def list_classes(request:Request,db:Session=Depends(get_db)):
     teacher=teacher_account(request,db); tid=teacher["teacher_id"]
     rows=db.execute(text("""
-      SELECT c.course_id,c.title,c.description,c.department,c.target_class,c.syllabus,c.is_published,c.created_at,
+      SELECT c.course_id,c.title,c.description,c.department,c.target_class,c.syllabus,c.is_published,c.created_at,c.curriculum_subject_id,c.student_group,
         COUNT(DISTINCT e.student_id) AS student_count,
         (SELECT COUNT(*) FROM course_material m WHERE m.course_id=c.course_id) AS material_count,
         (SELECT COUNT(*) FROM course_announcement a WHERE a.course_id=c.course_id) AS announcement_count
@@ -35,16 +45,66 @@ def list_classes(request:Request,db:Session=Depends(get_db)):
     """),{"tid":tid}).mappings().all()
     return {"classes":[dict(r) for r in rows]}
 
-@router.post("/api/teacher/classes",status_code=201)
-def create_class(data:ClassInput,request:Request,db:Session=Depends(get_db)):
+@router.get("/api/teacher/curriculum-subjects")
+def curriculum_subjects(grade: int, request: Request, db: Session = Depends(get_db)):
     teacher=teacher_account(request,db)
-    course_id=db.execute(text("INSERT INTO course(teacher_id,title,description,department,target_class,syllabus,is_published) VALUES (:tid,:title,:description,:department,:target,:syllabus,TRUE) RETURNING course_id"),{"tid":teacher["teacher_id"],"title":data.title,"description":data.description,"department":data.department,"target":data.target_class,"syllabus":data.syllabus}).scalar_one()
-    db.commit(); return {"course_id":course_id,"is_published":True,"message":"Course created and published"}
+    if grade not in range(6,11): raise HTTPException(422,"Choose a grade from 6 to 10")
+    rows=db.execute(text("""
+      SELECT DISTINCT s.subject_id,s.subject_name
+      FROM curriculum_subject cs JOIN curriculum_subject_catalog s ON s.subject_id=cs.subject_id
+      WHERE cs.grade=:grade
+        AND lower(s.teacher_department)=lower(:department)
+        AND NOT (:grade<=8 AND s.subject_name='Science')
+      ORDER BY s.subject_name
+    """),{"grade":grade,"department":teacher["department"]}).mappings().all()
+    return {"courses":[dict(row) for row in rows]}
+
+@router.post("/api/teacher/classes",status_code=201)
+def create_class(data:CourseOfferInput,request:Request,db:Session=Depends(get_db)):
+    teacher=teacher_account(request,db)
+    subjects=db.execute(text("""
+      SELECT cs.curriculum_subject_id,cs.grade,cs.student_group,s.subject_id,s.subject_name,s.teacher_department
+      FROM curriculum_subject cs JOIN curriculum_subject_catalog s ON s.subject_id=cs.subject_id
+      WHERE cs.grade=:grade AND s.subject_id=:subject_id
+        AND lower(s.teacher_department)=lower(:department)
+        AND NOT (:grade<=8 AND s.subject_name='Science')
+      ORDER BY cs.student_group
+    """),{"grade":data.grade,"subject_id":data.subject_id,"department":teacher["department"]}).mappings().all()
+    if not subjects:
+        raise HTTPException(404,"Choose a course from your department for the selected class")
+
+    created=[]
+    for subject in subjects:
+        course_id=db.execute(text("""
+          INSERT INTO course(teacher_id,title,description,department,target_class,is_published,syllabus,curriculum_subject_id,student_group)
+          VALUES (:tid,:title,'',:department,:target,TRUE,NULL,:curriculum_subject_id,:group)
+          ON CONFLICT DO NOTHING RETURNING course_id
+        """),{"tid":teacher["teacher_id"],"title":subject["subject_name"],"department":teacher["department"],
+             "target":f"Class {data.grade}","curriculum_subject_id":subject["curriculum_subject_id"],
+             "group":subject["student_group"]}).scalar_one_or_none()
+        if course_id is not None:
+            created.append(course_id)
+    if not created:
+        db.rollback()
+        raise HTTPException(409,"You already added this course for the selected class")
+
+    # Sync current students immediately so a newly published offer appears in
+    # their dashboard and My Courses without waiting for another enrollment job.
+    student_ids = db.execute(text("""
+      SELECT s.student_id
+      FROM student s JOIN student_curriculum_declaration d ON d.student_id=s.student_id
+      WHERE CAST(regexp_replace(s.class,'[^0-9]','','g') AS smallint)=:grade
+    """), {"grade": data.grade}).scalars().all()
+    for student_id in student_ids:
+        auto_enroll_curriculum_courses(db, student_id)
+
+    db.commit()
+    return {"course_ids":created,"is_published":True,"message":"Course added and published for matching students"}
 
 @router.put("/api/teacher/classes/{course_id}")
-def update_class(course_id:int,data:ClassInput,request:Request,db:Session=Depends(get_db)):
+def update_class(course_id:int,data:CourseOfferUpdateInput,request:Request,db:Session=Depends(get_db)):
     teacher=teacher_account(request,db); owned_course(db,teacher["teacher_id"],course_id)
-    db.execute(text("UPDATE course SET title=:title,description=:description,department=:department,target_class=:target,syllabus=:syllabus,updated_at=CURRENT_TIMESTAMP WHERE course_id=:id"),{"title":data.title,"description":data.description,"department":data.department,"target":data.target_class,"syllabus":data.syllabus,"id":course_id})
+    db.execute(text("UPDATE course SET description=:description,syllabus=:syllabus,updated_at=CURRENT_TIMESTAMP WHERE course_id=:id"),{"description":data.description,"syllabus":data.syllabus,"id":course_id})
     db.commit();return {"ok":True}
 
 @router.patch("/api/teacher/classes/{course_id}/publish")
@@ -143,17 +203,24 @@ def gradebook(request:Request,course_id:int|None=None,db:Session=Depends(get_db)
     if course_id is None:return {"classes":[],"students":[],"weights":[],"entries":[]}
     owned_course(db,tid,course_id)
     students=db.execute(text("SELECT s.student_id,s.name,s.email,s.class FROM student s JOIN course_enrollment e ON e.student_id=s.student_id WHERE e.course_id=:course ORDER BY s.name"),{"course":course_id}).mappings().all()
+    assessments=db.execute(text("""
+      SELECT assessment_id,title,kind,total_points,is_published
+      FROM teacher_assessment
+      WHERE course_id=:course AND is_published=TRUE
+      ORDER BY kind,title,assessment_id
+    """),{"course":course_id}).mappings().all()
     weights=db.execute(text("SELECT category,weight_percent FROM gradebook_weight WHERE course_id=:course ORDER BY category"),{"course":course_id}).mappings().all()
     entries=db.execute(text("""
-      SELECT entry_id,student_id,category,item_name,score,max_score,updated_at FROM gradebook_entry WHERE course_id=:course
+      SELECT entry_id,NULL::BIGINT AS assessment_id,student_id,category,item_name,score,max_score,updated_at,'graded'::VARCHAR AS status FROM gradebook_entry WHERE course_id=:course
       UNION ALL
-      SELECT NULL AS entry_id,s.student_id,CASE WHEN a.kind='quiz' THEN 'Quizzes' ELSE 'Assignments' END AS category,
-        a.title AS item_name,sub.points_earned AS score,a.total_points AS max_score,sub.graded_at AS updated_at
+      SELECT NULL::BIGINT AS entry_id,a.assessment_id,s.student_id,CASE WHEN a.kind='quiz' THEN 'Quizzes' ELSE 'Assignments' END AS category,
+        a.title AS item_name,sub.points_earned AS score,a.total_points AS max_score,
+        COALESCE(sub.graded_at,sub.submitted_at) AS updated_at,sub.status
       FROM teacher_submission sub JOIN teacher_assessment a ON a.assessment_id=sub.assessment_id JOIN student s ON s.student_id=sub.student_id
-      WHERE a.course_id=:course AND sub.status='graded'
+      WHERE a.course_id=:course
       ORDER BY category,item_name,student_id
     """),{"course":course_id}).mappings().all()
-    return {"classes":[dict(r) for r in classes],"selected_course_id":course_id,"students":[dict(r) for r in students],"weights":[dict(r) for r in weights],"entries":[dict(r) for r in entries]}
+    return {"classes":[dict(r) for r in classes],"selected_course_id":course_id,"students":[dict(r) for r in students],"assessments":[dict(r) for r in assessments],"weights":[dict(r) for r in weights],"entries":[dict(r) for r in entries]}
 
 @router.put("/api/teacher/gradebook/weights/{course_id}")
 def save_weights(course_id:int,data:GradeWeightsInput,request:Request,db:Session=Depends(get_db)):
@@ -178,20 +245,20 @@ def teacher_reports(request:Request,course_id:int|None=None,db:Session=Depends(g
     if course_id:owned_course(db,tid,course_id)
     params={"tid":tid,"course":course_id}
     scores=db.execute(text("""
-      WITH course_students AS (SELECT DISTINCT s.student_id FROM student s LEFT JOIN course_enrollment e ON e.student_id=s.student_id LEFT JOIN course c ON c.course_id=e.course_id WHERE s.teacher_id=:tid AND (:course IS NULL OR c.course_id=:course)),
+      WITH course_students AS (SELECT DISTINCT s.student_id FROM student s JOIN course_enrollment e ON e.student_id=s.student_id JOIN course c ON c.course_id=e.course_id WHERE c.teacher_id=:tid AND (CAST(:course AS BIGINT) IS NULL OR c.course_id=CAST(:course AS BIGINT))),
       all_scores AS (
-       SELECT a.student_id,a.score,a.date::date AS score_date FROM assessment a JOIN course_students cs ON cs.student_id=a.student_id
+       SELECT a.student_id,a.score,a.date::date AS score_date FROM assessment a JOIN course_students cs ON cs.student_id=a.student_id WHERE a.type<>'gemini_quiz'
        UNION ALL SELECT q.student_id,q.score,q.created_at::date FROM quiz_attempt q JOIN course_students cs ON cs.student_id=q.student_id
-       UNION ALL SELECT s.student_id,100.0*sub.points_earned/NULLIF(a.total_points,0),sub.submitted_at::date FROM teacher_submission sub JOIN teacher_assessment a ON a.assessment_id=sub.assessment_id JOIN course c ON c.course_id=a.course_id JOIN course_students s ON s.student_id=sub.student_id WHERE sub.status='graded' AND (:course IS NULL OR c.course_id=:course)
+       UNION ALL SELECT s.student_id,100.0*sub.points_earned/NULLIF(a.total_points,0),sub.submitted_at::date FROM teacher_submission sub JOIN teacher_assessment a ON a.assessment_id=sub.assessment_id JOIN course c ON c.course_id=a.course_id JOIN course_students s ON s.student_id=sub.student_id WHERE sub.status='graded' AND (CAST(:course AS BIGINT) IS NULL OR c.course_id=CAST(:course AS BIGINT))
       )
       SELECT to_char(date_trunc('month',score_date),'YYYY-MM') AS month,ROUND(AVG(score),1) AS average_score,COUNT(*) AS attempts FROM all_scores GROUP BY date_trunc('month',score_date) ORDER BY date_trunc('month',score_date)
     """),params).mappings().all()
     at_risk=db.execute(text("""
-      WITH course_students AS (SELECT DISTINCT s.student_id,s.name,s.email,s.class FROM student s LEFT JOIN course_enrollment e ON e.student_id=s.student_id LEFT JOIN course c ON c.course_id=e.course_id WHERE s.teacher_id=:tid AND (:course IS NULL OR c.course_id=:course)),
+      WITH course_students AS (SELECT DISTINCT s.student_id,s.name,s.email,s.class FROM student s JOIN course_enrollment e ON e.student_id=s.student_id JOIN course c ON c.course_id=e.course_id WHERE c.teacher_id=:tid AND (CAST(:course AS BIGINT) IS NULL OR c.course_id=CAST(:course AS BIGINT))),
       all_scores AS (
-       SELECT a.student_id,a.score FROM assessment a JOIN course_students s ON s.student_id=a.student_id
+       SELECT a.student_id,a.score FROM assessment a JOIN course_students s ON s.student_id=a.student_id WHERE a.type<>'gemini_quiz'
        UNION ALL SELECT q.student_id,q.score FROM quiz_attempt q JOIN course_students s ON s.student_id=q.student_id
-       UNION ALL SELECT sub.student_id,100.0*sub.points_earned/NULLIF(a.total_points,0) FROM teacher_submission sub JOIN teacher_assessment a ON a.assessment_id=sub.assessment_id JOIN course c ON c.course_id=a.course_id JOIN course_students s ON s.student_id=sub.student_id WHERE sub.status='graded' AND (:course IS NULL OR c.course_id=:course)
+       UNION ALL SELECT sub.student_id,100.0*sub.points_earned/NULLIF(a.total_points,0) FROM teacher_submission sub JOIN teacher_assessment a ON a.assessment_id=sub.assessment_id JOIN course c ON c.course_id=a.course_id JOIN course_students s ON s.student_id=sub.student_id WHERE sub.status='graded' AND (CAST(:course AS BIGINT) IS NULL OR c.course_id=CAST(:course AS BIGINT))
       )
       SELECT s.student_id,s.name,s.email,s.class,ROUND(AVG(a.score),1) AS average_score,COUNT(a.score) AS scored_attempts FROM course_students s JOIN all_scores a ON a.student_id=s.student_id GROUP BY s.student_id,s.name,s.email,s.class HAVING AVG(a.score)<50 ORDER BY AVG(a.score)
     """),params).mappings().all()

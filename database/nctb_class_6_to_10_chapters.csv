@@ -1,0 +1,161 @@
+﻿Class,Group,Subject,Chapter
+6,General,Mathematics,1. Natural Numbers and Fractions
+6,General,Mathematics,2. Ratios and Percentages
+6,General,Mathematics,3. Integers
+6,General,Mathematics,4. Algebraic Expressions
+6,General,Mathematics,5. Simple Equations
+6,General,Mathematics,6. Basic Concepts of Geometry
+6,General,Mathematics,7. Practical Geometry
+6,General,Mathematics,8. Information and Data
+6,General,Bangladesh and Global Studies,1. History of Social Evolution
+6,General,Bangladesh and Global Studies,2. History of Bangladesh
+6,General,Bangladesh and Global Studies,3. Culture and Society of Bangladesh
+6,General,Bangladesh and Global Studies,4. Economy of Bangladesh
+6,General,Bangladesh and Global Studies,5. Bangladesh and its Citizens
+6,General,Bangladesh and Global Studies,6. Environment of Bangladesh
+6,General,Bangladesh and Global Studies,7. Growing Up of Children and Barriers: Socialization
+6,General,Bangladesh and Global Studies,8. Bangladesh and Regional Cooperation
+6,General,Science,Not yet added
+6,General,ICT,Not yet added
+6,General,Bangla (all books),Not yet added
+6,General,English (all books),Not yet added
+6,General,Religion and Moral Education,Not yet added
+6,General,Other and optional subjects,Not yet added
+6,General,Learning with Happiness (new 2027),Not yet added
+6,General,Amar Karigori Shikkha (new 2027),Not yet added
+7,General,Mathematics,1. Rational and Irrational Numbers
+7,General,Mathematics,"2. Proportion, Profit and Loss"
+7,General,Mathematics,3. Measurement
+7,General,Mathematics,4. Multiplication and Division of Algebraic Expressions
+7,General,Mathematics,5. Algebraic Formulae and Applications
+7,General,Mathematics,6. Algebraic Fractions
+7,General,Mathematics,7. Simple Equations
+7,General,Mathematics,8. Parallel Straight Lines
+7,General,Mathematics,9. Triangles
+7,General,Mathematics,10. Congruence and Similarity
+7,General,Mathematics,11. Information and Data
+7,General,Science,Not yet added
+7,General,Bangladesh and Global Studies,Not yet added
+7,General,ICT,Not yet added
+7,General,Bangla (all books),Not yet added
+7,General,English (all books),Not yet added
+7,General,Religion and Moral Education,Not yet added
+7,General,Other and optional subjects,Not yet added
+8,General,Mathematics,1. Patterns
+8,General,Mathematics,2. Profit
+8,General,Mathematics,3. Measurement
+8,General,Mathematics,4. Algebraic Formulae and Applications
+8,General,Mathematics,5. Algebraic Fractions
+8,General,Mathematics,6. Simple Simultaneous Equations
+8,General,Mathematics,7. Sets
+8,General,Mathematics,8. Quadrilaterals
+8,General,Mathematics,9. Pythagoras Theorem
+8,General,Mathematics,10. Circle
+8,General,Mathematics,11. Information and Data
+8,General,Bangladesh and Global Studies,1. Colonial Era and the Independence Struggle of Bengal
+8,General,Bangladesh and Global Studies,2. Archaeological Heritage of the Colonial Era
+8,General,Bangladesh and Global Studies,3. Liberation War and Democratic Struggle of Bangladesh
+8,General,Bangladesh and Global Studies,4. Economy of Bangladesh
+8,General,Bangladesh and Global Studies,5. Bangladesh: State and Government System
+8,General,Bangladesh and Global Studies,6. Cultural Change of Bangladesh
+8,General,Bangladesh and Global Studies,7. Socialization
+8,General,Bangladesh and Global Studies,8. Ethnic Groups of Bangladesh
+8,General,Bangladesh and Global Studies,9. Social Problems of Bangladesh
+8,General,Bangladesh and Global Studies,Chapters after 9 not yet added
+8,General,Science,Not yet added
+8,General,ICT,Not yet added
+8,General,Bangla (all books),Not yet added
+8,General,English (all books),Not yet added
+8,General,Religion and Moral Education,Not yet added
+8,General,Other and optional subjects,Not yet added
+9-10,General,Mathematics,1. Real Numbers
+9-10,General,Mathematics,2. Sets and Functions
+9-10,General,Mathematics,3. Algebraic Expressions
+9-10,General,Mathematics,4. Exponents and Logarithms
+9-10,General,Mathematics,5. Equations with One Variable
+9-10,General,Mathematics,"6. Lines, Angles and Triangles"
+9-10,General,Mathematics,7. Practical Geometry
+9-10,General,Mathematics,8. Circle
+9-10,General,Mathematics,9. Trigonometric Ratio
+9-10,General,Mathematics,10. Distance and Elevation
+9-10,General,Mathematics,11. Algebraic Ratio and Proportion
+9-10,General,Mathematics,12. Simple Simultaneous Equations in Two Variables
+9-10,General,Mathematics,13. Finite Series
+9-10,General,Mathematics,"14. Ratio, Similarity and Symmetry"
+9-10,General,Mathematics,15. Area Related Theorems and Constructions
+9-10,General,Mathematics,16. Mensuration
+9-10,General,Mathematics,17. Statistics
+9-10,Science,Physics,1. Physical Quantities and Their Measurement
+9-10,Science,Physics,2. Motion
+9-10,Science,Physics,3. Force
+9-10,Science,Physics,"4. Work, Power and Energy"
+9-10,Science,Physics,5. State of Matter and Pressure
+9-10,Science,Physics,6. Effect of Heat on Matter
+9-10,Science,Physics,7. Waves and Sound
+9-10,Science,Physics,8. Reflection of Light
+9-10,Science,Physics,9. Refraction of Light
+9-10,Science,Physics,10. Static Electricity
+9-10,Science,Physics,11. Current Electricity
+9-10,Science,Physics,12. Magnetic Effects of Current
+9-10,Science,Physics,13. Radioactivity and Electronics
+9-10,Science,Chemistry,1. Concepts of Chemistry
+9-10,Science,Chemistry,2. States of Matter
+9-10,Science,Chemistry,3. Structure of Matter
+9-10,Science,Chemistry,4. Periodic Table
+9-10,Science,Chemistry,5. Chemical Bond
+9-10,Science,Chemistry,6. Concept of Mole and Chemical Counting
+9-10,Science,Chemistry,7. Chemical Reactions
+9-10,Science,Chemistry,8. Chemistry and Energy
+9-10,Science,Chemistry,9. Acid-Base Balance
+9-10,Science,Chemistry,10. Mineral Resources: Metals and Non-metals
+9-10,Science,Chemistry,11. Mineral Resources: Fossils
+9-10,Science,Chemistry,12. Chemistry in Our Lives
+9-10,Science,Biology,1. Lessons on Life
+9-10,Science,Biology,2. Cells and Tissues of Organisms
+9-10,Science,Biology,3. Cell Division
+9-10,Science,Biology,4. Bioenergetics
+9-10,Science,Biology,"5. Food, Nutrition and Digestion"
+9-10,Science,Biology,6. Transport in Organisms
+9-10,Science,Biology,7. Exchange of Gases
+9-10,Science,Biology,8. Excretory System
+9-10,Science,Biology,9. Firmness and Locomotion
+9-10,Science,Biology,10. Coordination
+9-10,Science,Biology,11. Reproduction
+9-10,Science,Biology,12. Heredity and Evolution
+9-10,Science,Biology,13. Environment of Life
+9-10,Science,Biology,14. Biotechnology
+9-10,Science,Higher Mathematics,1. Sets and Functions
+9-10,Science,Higher Mathematics,2. Algebraic Expressions
+9-10,Science,Higher Mathematics,3. Geometry
+9-10,Science,Higher Mathematics,4. Geometric Constructions
+9-10,Science,Higher Mathematics,5. Equations
+9-10,Science,Higher Mathematics,6. Inequality
+9-10,Science,Higher Mathematics,7. Infinite Series
+9-10,Science,Higher Mathematics,8. Trigonometry
+9-10,Science,Higher Mathematics,9. Exponential and Logarithmic Functions
+9-10,Science,Higher Mathematics,10. Binomial Expansion
+9-10,Science,Higher Mathematics,11. Coordinate Geometry
+9-10,Science,Higher Mathematics,12. Planar Vector
+9-10,Science,Higher Mathematics,13. Solid Geometry
+9-10,Science,Higher Mathematics,14. Probability
+9-10,General,ICT,1. ICT and Our Bangladesh
+9-10,General,ICT,2. Computer and Security of Computer Users
+9-10,General,ICT,3. Internet in My Education
+9-10,General,ICT,4. My Writing and Accounts
+9-10,General,ICT,5. Multimedia and Graphics
+9-10,General,ICT,6. Use of Database
+9-10,General,Bangla (all books),Not yet added
+9-10,General,English (all books),Not yet added
+9-10,General,Religion and Moral Education,Not yet added
+9-10,Science,Bangladesh and Global Studies,Not yet added
+9-10,Commerce,Bangladesh and Global Studies,Not yet added
+9-10,Commerce,General Science,Not yet added
+9-10,Arts,General Science,Not yet added
+9-10,Commerce,Accounting,Not yet added
+9-10,Commerce,Finance and Banking,Not yet added
+9-10,Commerce,Business Entrepreneurship,Not yet added
+9-10,Arts,History of Bangladesh and World Civilization,Not yet added
+9-10,Arts,Geography and Environment,Not yet added
+9-10,Arts,Civics and Citizenship,Not yet added
+9-10,Arts,Economics,Not yet added
+9-10,General,Other and optional subjects,Not yet added

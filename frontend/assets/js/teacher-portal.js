@@ -126,6 +126,7 @@ async function loadTeacherDashboard() {
 
 let teacherClasses = [];
 let managedCourseId = null;
+let gradebookState = null;
 
 async function loadClasses() {
     await profile();
@@ -137,14 +138,11 @@ async function loadClasses() {
         ? teacherClasses
             .map(
                 (c) =>
-                    `<article class="teacher-class-card"><div class="teacher-class-art"><span>▦</span><span class="class-status ${c.is_published ? 'published' : 'draft'}">${c.is_published ? 'Published' : 'Draft'}</span></div><div class="teacher-class-card-body"><span class="course-dept">${esc(c.department)} · ${esc(c.target_class)}</span><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="class-card-meta"><span>${c.student_count} students</span><span>${c.material_count} materials</span><span>${c.announcement_count} notices</span></div><div class="course-card-actions"><button class="button outline edit-class" data-id="${c.course_id}">Edit course</button><button class="button primary manage-class" data-id="${c.course_id}">Manage course</button></div><button class="publish-toggle" data-id="${c.course_id}" data-published="${c.is_published}">${c.is_published ? 'Unpublish course' : 'Publish course'}</button></div></article>`
+                    `<article class="teacher-class-card"><div class="teacher-class-art"><span>▦</span><span class="class-status ${c.is_published ? 'published' : 'draft'}">${c.is_published ? 'Available' : 'Paused'}</span></div><div class="teacher-class-card-body"><span class="course-dept">${esc(c.target_class)}${c.student_group && !['General','All Groups'].includes(c.student_group) ? ` · ${esc(c.student_group)}` : ''}</span><h3>${esc(c.title)}</h3><div class="class-card-meta"><span>${c.student_count} students</span><span>${c.material_count} materials</span><span>${c.announcement_count} notices</span></div><div class="course-card-actions"><button class="button primary manage-class" data-id="${c.course_id}">Manage course</button></div><button class="publish-toggle" data-id="${c.course_id}" data-published="${c.is_published}">${c.is_published ? 'Pause availability' : 'Make available'}</button></div></article>`
             )
             .join('')
-        : '<div class="empty-course"><span>▦</span><h3>No courses yet</h3><p>Add a course to set its grade, syllabus, learning materials, announcements, and assessments.</p></div>';
+        : '<div class="empty-course"><span>▦</span><h3>No courses yet</h3><p>Add a class and course from your department to make it available to matching students.</p></div>';
 
-    root
-        .querySelectorAll('.edit-class')
-        .forEach((b) => b.addEventListener('click', () => editClass(Number(b.dataset.id))));
     root
         .querySelectorAll('.manage-class')
         .forEach((b) => b.addEventListener('click', () => manageClass(Number(b.dataset.id))));
@@ -162,39 +160,132 @@ async function loadClasses() {
     );
 }
 
-function editClass(id) {
-    const form = $('#class-form');
-    form.reset();
-    const item = teacherClasses.find((c) => c.course_id === id);
-    $('#class-dialog-title').textContent = item ? 'Edit course' : 'Add a course';
-    form.elements.course_id.value = item?.course_id || '';
-    if (item) {
-        for (const key of ['title', 'description', 'department', 'target_class', 'syllabus']) {
-            form.elements[key].value = item[key] || '';
-        }
-    }
-    $('#class-dialog').showModal();
+async function loadGradebook(courseId = '') {
+    const body = $('#gradebook-body');
+    body.innerHTML = '<tr><td class="loading-line">Loading assessment marks…</td></tr>';
+    const query = courseId ? `?course_id=${encodeURIComponent(courseId)}` : '';
+    const data = await api(`/api/teacher/gradebook${query}`);
+    gradebookState = data;
+
+    const select = $('#gradebook-course');
+    const previous = String(data.selected_course_id || courseId || '');
+    select.innerHTML = data.classes.length
+        ? data.classes.map(c => `<option value="${c.course_id}">${esc(c.title)}</option>`).join('')
+        : '<option value="">No courses available</option>';
+    select.value = previous;
+    select.disabled = data.classes.length === 0;
+    $('#refresh-gradebook').disabled = data.classes.length === 0;
+    renderGradebook(data);
 }
 
-$('#new-class')?.addEventListener('click', () => editClass(null));
+function renderGradebook(data) {
+    const head = $('#gradebook-head');
+    const body = $('#gradebook-body');
+    const assessments = data.assessments || [];
+    const entries = data.entries || [];
+    const manualItems = [...new Map(entries.filter(e => e.assessment_id == null)
+        .map(e => [`${e.category}::${e.item_name}`, { category: e.category, item_name: e.item_name }])).values()];
+
+    $('#gradebook-count').textContent = `${data.students.length} student${data.students.length === 1 ? '' : 's'}`;
+    head.innerHTML = `<tr><th>Student</th><th>Class</th>${assessments.map(a => `<th>${esc(a.title)}<small>${esc(a.kind)} · ${Number(a.total_points)} pts</small></th>`).join('')}${manualItems.map(i => `<th>${esc(i.item_name)}<small>${esc(i.category)}</small></th>`).join('')}</tr>`;
+
+    if (!data.classes.length) {
+        head.innerHTML = '';
+        body.innerHTML = '<tr><td class="empty-cell">Create and publish a course first. Assessment marks will appear here for its enrolled students.</td></tr>';
+        $('#gradebook-count').textContent = '0 students';
+        return;
+    }
+    if (!data.students.length) {
+        body.innerHTML = `<tr><td colspan="${2 + assessments.length + manualItems.length}" class="empty-cell">No students are enrolled in this course yet.</td></tr>`;
+        return;
+    }
+
+    const entryForAssessment = new Map();
+    const entryForManual = new Map();
+    entries.forEach(entry => {
+        if (entry.assessment_id != null) entryForAssessment.set(`${entry.student_id}:${entry.assessment_id}`, entry);
+        else entryForManual.set(`${entry.student_id}:${entry.category}::${entry.item_name}`, entry);
+    });
+    body.innerHTML = data.students.map(student => {
+        const assessmentCells = assessments.map(assessment => {
+            const entry = entryForAssessment.get(`${student.student_id}:${assessment.assessment_id}`);
+            if (!entry) return '<td>—</td>';
+            if (entry.status !== 'graded' || entry.score == null) return '<td><span class="pending-pill">Pending grading</span></td>';
+            return `<td><b>${Number(entry.score).toFixed(2).replace(/\.00$/, '')}</b><small>out of ${Number(entry.max_score).toFixed(2).replace(/\.00$/, '')}</small></td>`;
+        }).join('');
+        const manualCells = manualItems.map(item => {
+            const entry = entryForManual.get(`${student.student_id}:${item.category}::${item.item_name}`);
+            return entry ? `<td><b>${Number(entry.score).toFixed(2).replace(/\.00$/, '')}</b><small>out of ${Number(entry.max_score).toFixed(2).replace(/\.00$/, '')}</small></td>` : '<td>—</td>';
+        }).join('');
+        return `<tr><td><b>${esc(student.name)}</b><small>${esc(student.email)}</small></td><td>${esc(student.class)}</td>${assessmentCells}${manualCells}</tr>`;
+    }).join('');
+
+    if (!assessments.length && !manualItems.length) {
+        head.innerHTML = '<tr><th>Student</th><th>Class</th></tr>';
+        body.innerHTML = data.students.map(student => `<tr><td><b>${esc(student.name)}</b><small>${esc(student.email)}</small></td><td>${esc(student.class)}</td></tr>`).join('');
+        body.insertAdjacentHTML('afterbegin', `<tr><td colspan="2" class="empty-cell">No published assessments yet. Marks will appear here after students submit and teachers grade them.</td></tr>`);
+    }
+}
+
+$('#gradebook-course')?.addEventListener('change', e => {
+    loadGradebook(e.currentTarget.value).catch(error => toast(error.message));
+});
+$('#refresh-gradebook')?.addEventListener('click', () => {
+    loadGradebook($('#gradebook-course').value).catch(error => toast(error.message));
+});
+
+function openCourseDialog() {
+    const form = $('#class-form');
+    const dialog = $('#class-dialog');
+    if (!form || !dialog) return;
+    form.reset();
+    $('#class-dialog-title').textContent = 'Add a course';
+    const subjectSelect = form.elements.namedItem('subject_id');
+    if (subjectSelect) {
+        subjectSelect.innerHTML = '<option value="">Choose a class first</option>';
+        subjectSelect.disabled = true;
+    }
+    $('#class-message').textContent = '';
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+}
+
+async function loadCourseOptions() {
+    const form = $('#class-form');
+    const grade = Number(form.elements.grade.value);
+    const select = form.elements.subject_id;
+    if (!grade) { select.innerHTML = '<option value="">Choose a class first</option>'; select.disabled = true; return; }
+    select.innerHTML = '<option value="">Loading courses…</option>';
+    select.disabled = true;
+    try {
+        const data = await api(`/api/teacher/curriculum-subjects?grade=${grade}`);
+        select.innerHTML = '<option value="">Choose a course</option>' + data.courses.map(c => `<option value="${c.subject_id}">${esc(c.subject_name)}</option>`).join('');
+        select.disabled = data.courses.length === 0;
+        if (!data.courses.length) select.innerHTML = '<option value="">No courses from your department for this class</option>';
+    } catch (error) { select.innerHTML = `<option value="">${esc(error.message)}</option>`; }
+}
+
+$('#new-class')?.addEventListener('click', openCourseDialog);
+
+const courseForm = $('#class-form');
+courseForm?.elements.namedItem('grade')?.addEventListener('change', loadCourseOptions);
 
 $('#class-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.currentTarget;
-    const payload = Object.fromEntries(new FormData(f));
-    const id = payload.course_id;
-    delete payload.course_id;
+    const fields = Object.fromEntries(new FormData(f));
+    const payload = { grade: Number(fields.grade), subject_id: Number(fields.subject_id) };
     const msg = $('#class-message');
     msg.textContent = '';
 
     try {
-        await api(id ? `/api/teacher/classes/${id}` : '/api/teacher/classes', {
-            method: id ? 'PUT' : 'POST',
+        await api('/api/teacher/classes', {
+            method: 'POST',
             body: JSON.stringify(payload),
         });
         $('#class-dialog').close();
         await loadClasses();
-        toast(id ? 'Course updated' : 'Course added and published');
+        toast('Course added and published for matching students');
     } catch (err) {
         msg.textContent = err.message;
     }
@@ -426,6 +517,7 @@ $('#student-assessment-form')?.addEventListener('submit', async e => {
         const page = document.body.dataset.page;
         if (page === 'dashboard') await loadTeacherDashboard();
         else if (page === 'classes') await loadClasses();
+        else if (page === 'gradebook') await loadGradebook();
         else if (page === 'assessments') await loadAssessments();
         else if (location.pathname.endsWith('/student/assessments')) await loadStudentAssessmentList();
     } catch (err) { toast(err.message); }

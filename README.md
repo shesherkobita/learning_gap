@@ -5,12 +5,12 @@ Learning Gap is a student learning app that uses assessment and quiz answers to 
 ## Features in this version
 
 - **Accounts:** student and teacher registration, login, logout, and protected dashboards.
-- **My Courses:** browse courses for the student's class, search and filter by department or teacher, enroll, and submit or view course requests.
+- **Curriculum & My Courses:** students declare religion and elective choices (plus group and Science main/fourth subjects for Classes 9–10), then choose one teacher's course offer per declared subject. Offers are limited to the student's class/group.
 - **Learning Gaps:** view topic accuracy, severity, actual incorrect answers, and known misconception patterns based on recorded data.
 - **Learning Plan:** follow curated lessons prioritized using topic performance and save lesson completion.
-- **Quizzes:** take topic-focused or mixed quizzes, submit answers, review feedback, and save results that update Learning Gaps and the Learning Plan.
+- **Quizzes:** take topic-focused or mixed quizzes, generate saved Gemini MCQ practice, submit answers, and review feedback that updates Learning Gaps.
 - **Teacher Dashboard:** see published classes, student totals, pending grading, students below the at-risk score threshold, and upcoming assessment deadlines.
-- **Classes:** create and publish class sections, maintain a syllabus, link study materials, post announcements, and view enrolled students.
+- **Course Offers:** teachers choose a curriculum subject in their teaching department, add its description and syllabus, and make it available to eligible students. They can add materials, announcements, and assessments and view enrolled students.
 - **Assessments:** create quizzes or assignments with questions, rubrics, due dates, and points; quizzes with answer keys are auto-graded, while written work can be graded by the teacher.
 - **Gradebook & Students:** review enrolled students and scores, add grade entries, set category weights that total 100%, and view a weighted class matrix.
 - **Reports:** filter monthly score trends by class, review Learning Gap alerts, and download a CSV report.
@@ -27,7 +27,7 @@ Learning Gap is a student learning app that uses assessment and quiz answers to 
 
 ### 1. Prepare PostgreSQL
 
-Create a PostgreSQL database (the example name is `learning_app`). In pgAdmin, open the Query Tool for that database, open [`database/learning_gap_pg.sql`](database/learning_gap_pg.sql), and run it to create the starting schema and sample learning data.
+Create a PostgreSQL database named `learning_gap`. In pgAdmin, open the Query Tool for that database, open [`database/learning_gap_pg.sql`](database/learning_gap_pg.sql), and run it to create the starting schema and sample learning data.
 
 ### 2. Install the application
 
@@ -41,7 +41,11 @@ Copy-Item .env.example .env
 
 Edit `.env` and set `DATABASE_URL` to your PostgreSQL username, password, host, port, and database name. Set `JWT_SECRET` to a long, random value. Keep `.env` private; it is excluded from Git.
 
+For AI-generated quizzes, add your Gemini API key to `GEMINI_API_KEY` in `.env`. The model can be selected with `GEMINI_MODEL`. See [`docs/gemini-generated-quizzes.md`](docs/gemini-generated-quizzes.md) for API and database details.
+
 ### 3. Create/update tables and start the app
+
+The Alembic upgrade creates and seeds the curriculum catalog from [`database/curriculum_subjects.csv`](database/curriculum_subjects.csv). Keep that CSV in the project when applying migrations.
 
 ```powershell
 .\.venv\Scripts\alembic.exe upgrade head
@@ -59,6 +63,7 @@ app/                 FastAPI application
   core/              Settings and security helpers
   db/                PostgreSQL connection/session
   routers/           Authentication, dashboard, courses, learning, and teacher APIs
+  services/          Gemini quiz generation integrations
   schemas/           API input validation
 alembic/             Database migration history
 database/            Starting schema and sample data

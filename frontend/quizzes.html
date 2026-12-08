@@ -41,17 +41,81 @@
                 <div class="welcome-row">
                     <div><span class="eyebrow">PRACTICE & GROW</span>
                         <h1>Practice quizzes</h1>
-                        <p>Choose a topic or mix it up. Your answers are saved to your learning profile.</p>
+                        <p>Practice questions by chapter using your class and group curriculum.</p>
                     </div>
                 </div>
+                <section id="ai-quiz-panel" class="ai-quiz-builder panel" aria-labelledby="ai-quiz-title">
+                    <div class="ai-quiz-intro">
+                        <span class="ai-quiz-icon">✦</span>
+                        <div>
+                            <span class="eyebrow">PERSONALIZED PRACTICE</span>
+                            <h2 id="ai-quiz-title">Create an AI quiz</h2>
+                            <p>Choose one of your class and group’s chapters and a level. Your quiz will be saved for later.</p>
+                        </div>
+                    </div>
+                    <div class="ai-quiz-controls">
+                        <label>Chapter
+                            <select id="ai-quiz-topic" required>
+                                <option value="">Choose a chapter</option>
+                            </select>
+                        </label>
+                        <label>Difficulty
+                            <select id="ai-quiz-difficulty">
+                                <option>Easy</option>
+                                <option selected>Medium</option>
+                                <option>Hard</option>
+                            </select>
+                        </label>
+                        <label>Questions
+                            <select id="ai-quiz-count">
+                                <option value="5" selected>5 questions</option>
+                                <option value="10">10 questions</option>
+                                <option value="15">15 questions</option>
+                            </select>
+                        </label>
+                        <button class="button primary" id="generate-ai-quiz">Generate quiz <span>✦</span></button>
+                    </div>
+                    <p class="ai-quiz-note">Answer keys and explanations appear after you submit.</p>
+                </section>
+
+                <section class="saved-ai-quizzes">
+                    <div class="section-heading">
+                        <div><h2>Your saved AI quizzes</h2><p>Generated quizzes are saved to your account.</p></div>
+                        <button class="button outline" id="refresh-ai-quizzes" type="button">Refresh</button>
+                    </div>
+                    <div id="saved-ai-quizzes" class="saved-ai-quiz-grid"><p class="loading-line">Loading your saved quizzes…</p></div>
+                </section>
+
+                <section id="ai-quiz-active" class="panel quiz-active hidden" aria-live="polite">
+                    <div class="quiz-head">
+                        <div><span class="eyebrow">PERSONALIZED QUIZ</span><h2 id="ai-quiz-heading">Your questions</h2></div>
+                        <span class="quiz-count" id="ai-quiz-count-label"></span>
+                    </div>
+                    <div class="quiz-question-list" id="ai-quiz-question-list"></div>
+                    <div class="quiz-submit-row">
+                        <button class="button outline" id="cancel-ai-quiz" type="button">Back to quizzes</button>
+                        <button class="button primary" id="submit-ai-quiz" type="button">Submit answers <span>→</span></button>
+                    </div>
+                </section>
+
+                <section id="ai-quiz-results" class="hidden" aria-live="polite">
+                    <div class="quiz-result-hero panel">
+                        <div><span class="eyebrow">QUIZ COMPLETE</span><h2 id="ai-result-heading">Nice work!</h2><p id="ai-result-summary"></p></div>
+                        <div class="result-score" id="ai-result-score">0%</div>
+                    </div>
+                    <div class="section-heading"><div><h2>Review your answers</h2><p>Correct answers and explanations are shown after submission.</p></div></div>
+                    <div id="ai-result-answers" class="result-answer-list"></div>
+                    <button class="button primary try-again" id="back-to-ai-quizzes" type="button">Back to quizzes <span>→</span></button>
+                </section>
+
                 <section id="quiz-start" class="quiz-start panel">
                     <div class="quiz-start-art"><span>✎</span></div>
                     <div class="quiz-start-copy"><span class="eyebrow">A QUICK CHECK-IN</span>
                         <h2>Practice makes progress.</h2>
                         <p>Try a short-answer set. Review your answers and explanations at the end.</p>
-                        <div class="quiz-controls"><label for="quiz-topic">Practice topic</label><select
+                        <div class="quiz-controls"><label for="quiz-topic">Practice chapter</label><select
                                 id="quiz-topic">
-                                <option value="">All available topics</option>
+                                <option value="">All available chapters</option>
                             </select><button class="button primary" id="start-quiz">Start a quick quiz
                                 <span>→</span></button></div>
                     </div>
@@ -89,7 +153,7 @@
         </main>
     </div>
     <div class="toast" id="toast"></div>
-    <script src="/assets/js/quizzes.js"></script>
+    <script src="/assets/js/quizzes.js?v=chapter-topics-1"></script>
 </body>
 
 </html>

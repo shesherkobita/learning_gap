@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Choose your subjects · Learning Gap</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body class="dashboard-page" data-role="student">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/student/dashboard"><span class="brand-mark">L</span><span>learning<span class="brand-accent">gap</span></span></a>
+      <div class="side-label">LEARNING SPACE</div>
+      <a class="nav-item" href="/student/dashboard"><span>⌂</span>Overview</a>
+      <a class="nav-item" href="/student/courses"><span>▤</span>My courses</a>
+      <div class="side-bottom"><div class="profile-button"><span class="avatar" id="avatar">S</span><span class="profile-text"><b id="side-name">Student</b><small id="side-subtitle">Learner</small></span></div><button class="logout-link" data-logout>↪ &nbsp; Sign out</button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumb">Learning space <span>/</span> Subject choices</div><div class="top-actions"><div class="mini-avatar" id="top-avatar">S</div></div></header>
+      <section class="content">
+        <div class="welcome-row"><div><span class="eyebrow">SET UP YOUR LEARNING</span><h1>Choose your subjects</h1><p id="declaration-intro">Your required subjects are added automatically. Choose the subjects your school lets you select.</p></div></div>
+        <form id="declaration-form" class="auth-wrap curriculum-form">
+          <div class="field" id="group-field"><label for="student-group">Department / group</label><select id="student-group"></select></div>
+          <div class="field"><label for="religion-subject">Religion</label><select id="religion-subject" required></select></div>
+          <div class="field hidden" id="optional-field"><label for="optional-subject">Optional subject</label><select id="optional-subject"></select></div>
+          <div class="field hidden" id="main-field"><label for="main-subject">Science main subject</label><select id="main-subject"></select><small class="field-hint">Choose one: Higher Mathematics, Biology, Agriculture, Home Science, or Arts and Crafts.</small></div>
+          <div class="field hidden" id="fourth-field"><label for="fourth-subject">Fourth subject</label><select id="fourth-subject"></select></div>
+          <div class="form-message" id="declaration-message" role="alert"></div>
+          <button class="button primary full" id="save-declaration" type="submit"><span>Save choices and find courses</span><b>→</b></button>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/assets/js/student-course-declaration.js"></script>
+</body>
+</html>

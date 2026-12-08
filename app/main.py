@@ -9,6 +9,7 @@ from app.routers.dashboard import router as dashboard_router
 from app.routers.courses import router as courses_router
 from app.routers.learning import router as personal_learning_router
 from app.routers.teacher import router as teacher_portal_router
+from app.routers.curriculum import router as curriculum_router
 
 BASE = Path(__file__).resolve().parent.parent
 app = FastAPI(title="Learning Gap", version="0.1.0")
@@ -18,6 +19,7 @@ app.include_router(dashboard_router)
 app.include_router(courses_router)
 app.include_router(personal_learning_router)
 app.include_router(teacher_portal_router)
+app.include_router(curriculum_router)
 app.mount("/assets", StaticFiles(directory=BASE / "frontend" / "assets"), name="assets")
 
 @app.get("/health")
@@ -30,6 +32,9 @@ def dashboard_page(role: str):
 
 @app.get("/student/courses")
 def student_courses_page(): return FileResponse(BASE / "frontend" / "courses.html")
+
+@app.get("/student/course-declaration")
+def student_course_declaration_page(): return FileResponse(BASE / "frontend" / "student-course-declaration.html")
 
 @app.get("/student/learning-gaps")
 def student_gaps_page(): return FileResponse(BASE / "frontend" / "learning-gaps.html")

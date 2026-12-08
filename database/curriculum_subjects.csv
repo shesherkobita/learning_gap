@@ -1,0 +1,85 @@
+﻿Class,Group,Department,Subject_Name_English,Category
+Class 6,General,Bangla,Bangla 1st Paper (Charupath & Anandapath),Compulsory
+Class 6,General,Bangla,Bangla 2nd Paper (Grammar & Composition),Compulsory
+Class 6,General,English,English 1st Paper (English For Today),Compulsory
+Class 6,General,English,English 2nd Paper (Grammar & Composition),Compulsory
+Class 6,General,Mathematics,Mathematics,Compulsory
+Class 6,General,Science,Science,Compulsory
+Class 6,General,History,Bangladesh and Global Studies,Compulsory
+Class 6,General,Others,Information and Communication Technology (ICT),Compulsory
+Class 6,General,Others,Physical Education and Health,Compulsory
+Class 6,General,Others,Work and Life Oriented Education,Compulsory
+Class 6,General,Arts,Arts and Crafts,Compulsory
+Class 6,General,Religion,Islamic Studies,Compulsory (Select One)
+Class 6,General,Religion,Hindu Religion Studies,Compulsory (Select One)
+Class 6,General,Religion,Christian Religion Studies,Compulsory (Select One)
+Class 6,General,Religion,Buddhist Religion Studies,Compulsory (Select One)
+Class 6,General,Science,Agriculture Studies,Optional
+Class 6,General,Others,Home Science,Optional
+Class 6,General,Others,Arabic / Sanskrit / Pali / Music / Minority Ethnic Language,Optional
+Class 7,General,Bangla,Bangla 1st Paper (Saptabarna & Anandapath),Compulsory
+Class 7,General,Bangla,Bangla 2nd Paper (Grammar & Composition),Compulsory
+Class 7,General,English,English 1st Paper (English For Today),Compulsory
+Class 7,General,English,English 2nd Paper (Grammar & Composition),Compulsory
+Class 7,General,Mathematics,Mathematics,Compulsory
+Class 7,General,Science,Science,Compulsory
+Class 7,General,History,Bangladesh and Global Studies,Compulsory
+Class 7,General,Others,Information and Communication Technology (ICT),Compulsory
+Class 7,General,Others,Physical Education and Health,Compulsory
+Class 7,General,Others,Work and Life Oriented Education,Compulsory
+Class 7,General,Arts,Arts and Crafts,Compulsory
+Class 7,General,Religion,Islamic Studies,Compulsory (Select One)
+Class 7,General,Religion,Hindu Religion Studies,Compulsory (Select One)
+Class 7,General,Religion,Christian Religion Studies,Compulsory (Select One)
+Class 7,General,Religion,Buddhist Religion Studies,Compulsory (Select One)
+Class 7,General,Science,Agriculture Studies,Optional
+Class 7,General,Others,Home Science,Optional
+Class 7,General,Others,Arabic / Sanskrit / Pali / Music / Minority Ethnic Language,Optional
+Class 8,General,Bangla,Bangla 1st Paper (Sahitya Kanika & Anandapath),Compulsory
+Class 8,General,Bangla,Bangla 2nd Paper (Grammar & Composition),Compulsory
+Class 8,General,English,English 1st Paper (English For Today),Compulsory
+Class 8,General,English,English 2nd Paper (Grammar & Composition),Compulsory
+Class 8,General,Mathematics,Mathematics,Compulsory
+Class 8,General,Science,Science,Compulsory
+Class 8,General,History,Bangladesh and Global Studies,Compulsory
+Class 8,General,Others,Information and Communication Technology (ICT),Compulsory
+Class 8,General,Others,Physical Education and Health,Compulsory
+Class 8,General,Others,Work and Life Oriented Education,Compulsory
+Class 8,General,Arts,Arts and Crafts,Compulsory
+Class 8,General,Religion,Islamic Studies,Compulsory (Select One)
+Class 8,General,Religion,Hindu Religion Studies,Compulsory (Select One)
+Class 8,General,Religion,Christian Religion Studies,Compulsory (Select One)
+Class 8,General,Religion,Buddhist Religion Studies,Compulsory (Select One)
+Class 8,General,Science,Agriculture Studies,Optional
+Class 8,General,Others,Home Science,Optional
+Class 8,General,Others,Arabic / Sanskrit / Pali / Music / Minority Ethnic Language,Optional
+Class 9-10,All Groups,Bangla,Bangla 1st Paper (Bangla Sahitya & Sahapath),Compulsory
+Class 9-10,All Groups,Bangla,Bangla 2nd Paper (Bangla Vashar Vyakaran O Nirmiti),Compulsory
+Class 9-10,All Groups,English,English 1st Paper (English For Today),Compulsory
+Class 9-10,All Groups,English,English 2nd Paper (English Grammar and Composition),Compulsory
+Class 9-10,All Groups,Mathematics,Mathematics,Compulsory
+Class 9-10,All Groups,Others,Information and Communication Technology (ICT),Compulsory
+Class 9-10,All Groups,Religion,Islamic Studies,Compulsory (Select One)
+Class 9-10,All Groups,Religion,Hindu Religion Studies,Compulsory (Select One)
+Class 9-10,All Groups,Religion,Christian Religion Studies,Compulsory (Select One)
+Class 9-10,All Groups,Religion,Buddhist Religion Studies,Compulsory (Select One)
+Class 9-10,All Groups,Others,Physical Education Health Science and Sports,Continuous Assessment
+Class 9-10,All Groups,Others,Career Education,Continuous Assessment
+Class 9-10,Science,Science,Physics,Group Compulsory
+Class 9-10,Science,Science,Chemistry,Group Compulsory
+Class 9-10,Science,Science,Biology,Group Compulsory / 4th Subject
+Class 9-10,Science,Mathematics,Higher Mathematics,Group Compulsory / 4th Subject
+Class 9-10,Science,History,Bangladesh and Global Studies,Group Compulsory
+Class 9-10,Business Studies,Business Studies,Accounting,Group Compulsory
+Class 9-10,Business Studies,Business Studies,Finance and Banking,Group Compulsory
+Class 9-10,Business Studies,Business Studies,Business Entrepreneurship,Group Compulsory
+Class 9-10,Business Studies,Science,General Science,Group Compulsory
+Class 9-10,Business Studies,History,Bangladesh and Global Studies,Group Compulsory
+Class 9-10,Humanities,History,History of Bangladesh and World Civilization,Group Compulsory
+Class 9-10,Humanities,History,Geography and Environment,Group Compulsory
+Class 9-10,Humanities,History,Civics and Citizenship,Group Compulsory
+Class 9-10,Humanities,Business Studies,Economics,Group Compulsory
+Class 9-10,Humanities,Science,General Science,Group Compulsory
+Class 9-10,All Groups (Elective),Science,Agriculture Studies,4th Subject (Optional)
+Class 9-10,All Groups (Elective),Others,Home Science,4th Subject (Optional)
+Class 9-10,All Groups (Elective),Arts,Arts and Crafts / Arabic / Sanskrit / Pali / Music,4th Subject (Optional)

@@ -44,6 +44,10 @@ async function load() {
         if (!res.ok) throw Error('Could not load dashboard information');
 
         const d = await res.json();
+        if (role === 'student' && d.has_declaration === false) {
+            location.replace('/student/course-declaration');
+            return;
+        }
         const name = d.account.name;
 
         document.querySelector('#greeting-name').textContent = name.split(' ')[0];
@@ -60,6 +64,21 @@ async function load() {
             document.querySelector('#stat-assessments').textContent = d.stats.assessments;
             document.querySelector('#stat-average').textContent = d.stats.assessments ? `${Math.round(d.stats.average_score)}%` : '—';
             document.querySelector('#stat-topics').textContent = d.stats.topics_practiced;
+
+            const courseRoot = document.querySelector('#dashboard-courses');
+            courseRoot.innerHTML = d.courses.length
+                ? d.courses.map(c => `
+                  <article class="dashboard-course-card">
+                    <div class="dashboard-course-icon">▤</div>
+                    <div class="dashboard-course-copy">
+                      <span>${esc(c.subject_name)}</span>
+                      <h3>${esc(c.title)}</h3>
+                      <small>${esc(c.teacher_name)} · ${esc(c.target_class || d.class_name)}</small>
+                    </div>
+                    <a class="button outline" href="/student/assessments?course_id=${c.course_id}">Open course →</a>
+                  </article>
+                `).join('')
+                : '<div class="empty-cell dashboard-course-empty">No teacher has published a matching course for your declared subjects yet. Your courses will appear here as matching offers become available.</div>';
 
             document.querySelector('#assessment-list').innerHTML = d.recent_assessments.length
                 ? d.recent_assessments.map(a => `

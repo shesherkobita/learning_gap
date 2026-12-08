@@ -107,20 +107,16 @@
 
           <div class="field hidden" id="class-field">
             <label for="class-name">Class / grade</label>
-            <input id="class-name" placeholder="e.g. Class 8">
-          </div>
-
-          <div class="field hidden" id="teacher-field">
-            <label for="teacher-id">Choose your teacher</label>
-            <select id="teacher-id">
-              <option value="">Loading teachers…</option>
+            <select id="class-name" required>
+              <option value="">Choose your class</option>
+              <option value="6">Class 6</option><option value="7">Class 7</option>
+              <option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option>
             </select>
-            <small class="field-hint" id="teacher-hint"></small>
           </div>
 
           <div class="field hidden" id="department-field">
             <label for="department">Department</label>
-            <input id="department" placeholder="e.g. Mathematics">
+            <select id="department"><option value="">Loading departments…</option></select>
           </div>
 
           <div class="inline-row" id="remember-row">

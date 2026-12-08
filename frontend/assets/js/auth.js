@@ -33,38 +33,23 @@ function setMode(next) {
     refreshRole();
 }
 
-async function loadTeachers() {
-    const select = $('#teacher-id');
-    const hint = $('#teacher-hint');
-
+async function loadDepartments() {
+    const select = $('#department');
     if (select.dataset.loaded) return;
-    select.innerHTML = '<option value="">Loading teachers…</option>';
-    hint.textContent = '';
-
     try {
-        const res = await fetch('/api/auth/teachers', { credentials: 'same-origin' });
-        if (!res.ok) throw Error('Could not load teachers');
-
+        const res = await fetch('/api/auth/departments', { credentials: 'same-origin' });
+        if (!res.ok) throw Error();
         const data = await res.json();
-        select.innerHTML = '<option value="">Select a teacher</option>';
-
-        for (const teacher of data.teachers) {
+        select.innerHTML = '<option value="">Choose your department</option>';
+        data.departments.forEach(department => {
             const option = document.createElement('option');
-            option.value = teacher.teacher_id;
-            option.textContent = teacher.department ? `${teacher.name} · ${teacher.department}` : teacher.name;
+            option.value = department;
+            option.textContent = department;
             select.append(option);
-        }
-
+        });
         select.dataset.loaded = 'true';
-        if (!data.teachers.length) {
-            hint.textContent = 'No teacher accounts are available yet. Ask a teacher to create an account first.';
-            select.disabled = true;
-        } else {
-            select.disabled = false;
-        }
     } catch {
-        select.innerHTML = '<option value="">Unable to load teachers</option>';
-        hint.textContent = 'Please refresh and try again.';
+        select.innerHTML = '<option value="">Unable to load departments</option>';
     }
 }
 
@@ -73,10 +58,8 @@ function refreshRole() {
     const reg = mode === 'register';
 
     toggle('#class-field', reg && role === 'student');
-    toggle('#teacher-field', reg && role === 'student');
     toggle('#department-field', reg && role === 'teacher');
-
-    if (reg && role === 'student') loadTeachers();
+    if (reg && role === 'teacher') loadDepartments();
 }
 
 // Event Listeners
@@ -139,11 +122,7 @@ form.addEventListener('submit', async e => {
             message.textContent = 'Enter your class or grade.';
             return;
         }
-        if (role === 'student' && !$('#teacher-id').value) {
-            message.textContent = 'Choose your teacher.';
-            return;
-        }
-        if (role === 'teacher' && !$('#department').value.trim()) {
+        if (role === 'teacher' && !$('#department').value) {
             message.textContent = 'Enter your department.';
             return;
         }
@@ -165,8 +144,8 @@ form.addEventListener('submit', async e => {
                 password,
                 full_name: $('#full-name').value.trim(),
                 ...(role === 'student'
-                    ? { class_name: $('#class-name').value.trim(), teacher_id: Number($('#teacher-id').value) }
-                    : { department: $('#department').value.trim() })
+                    ? { class_name: $('#class-name').value }
+                    : { department: $('#department').value })
             };
         }
 
@@ -194,7 +173,7 @@ fetch('/api/auth/me', { credentials: 'same-origin' })
     .then(async r => {
         if (r.ok) {
             const d = await r.json();
-            location.replace(`/${d.account.role}/dashboard`);
+            location.replace(d.account.redirect || `/${d.account.role}/dashboard`);
         }
     })
     .catch(() => { });

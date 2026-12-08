@@ -2028,6 +2028,7 @@ td:first-child {
 }
 
 .course-dialog input,
+.course-dialog select,
 .course-dialog textarea {
     display: block;
     width: 100%;
@@ -2041,15 +2042,29 @@ td:first-child {
     resize: vertical
 }
 
-.course-dialog input {
+.course-dialog input,
+.course-dialog select {
     height: 38px
 }
 
 .course-dialog input:focus,
+.course-dialog select:focus,
 .course-dialog textarea:focus {
     border-color: #8a81e7;
     box-shadow: 0 0 0 3px #6558d916
 }
+
+.curriculum-form {
+    width: min(100%, 620px);
+    margin: 28px auto 0;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #eeedf4;
+    border-radius: 16px;
+    box-shadow: 0 12px 36px #30275b0b;
+}
+
+.curriculum-form .field { margin-bottom: 18px; }
 
 .dialog-heading {
     display: flex;
@@ -3556,6 +3571,202 @@ td:first-child {
     }
 }
 
+.ai-quiz-builder {
+    margin: 18px 0 24px;
+    padding: 22px;
+    border-color: #e6e2ff;
+    background: linear-gradient(125deg, #fff 48%, #f4f2ff)
+}
+
+.ai-quiz-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px
+}
+
+.ai-quiz-icon,
+.saved-ai-quiz-mark {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    color: #6257ce;
+    background: #eeebff;
+    font-size: 18px
+}
+
+.ai-quiz-intro h2 {
+    margin: 6px 0 4px;
+    font: 700 18px var(--display)
+}
+
+.ai-quiz-intro p,
+.ai-quiz-note {
+    margin: 0;
+    color: #85869a;
+    font-size: 11px;
+    line-height: 1.6
+}
+
+.ai-quiz-controls {
+    display: grid;
+    grid-template-columns: minmax(170px, 1.5fr) repeat(2, minmax(130px, .8fr)) auto;
+    align-items: end;
+    gap: 11px;
+    margin-top: 18px
+}
+
+.ai-quiz-controls label {
+    display: grid;
+    gap: 6px;
+    color: #55566c;
+    font-size: 11px;
+    font-weight: 700
+}
+
+.ai-quiz-controls select {
+    min-width: 0;
+    width: 100%;
+    height: 39px;
+    border: 1px solid #e7e6ee;
+    border-radius: 8px;
+    padding: 0 10px;
+    background: #fff;
+    color: #38394d;
+    font: inherit;
+    font-size: 12px
+}
+
+.ai-quiz-controls .button {
+    height: 39px;
+    white-space: nowrap
+}
+
+.ai-quiz-note {
+    margin: 10px 0 0 51px;
+    font-size: 10px
+}
+
+.saved-ai-quizzes {
+    margin: 22px 0
+}
+
+.saved-ai-quiz-grid {
+    display: grid;
+    gap: 10px
+}
+
+.saved-ai-quiz-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px;
+    border: 1px solid #eeedf4;
+    border-radius: 11px;
+    background: #fff
+}
+
+.saved-ai-quiz-copy {
+    min-width: 0;
+    flex: 1
+}
+
+.saved-ai-quiz-topic {
+    color: #695dc8;
+    font-size: 10px;
+    font-weight: 700
+}
+
+.saved-ai-quiz-copy h3 {
+    overflow: hidden;
+    margin: 4px 0;
+    font: 700 13px var(--display);
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.saved-ai-quiz-copy p {
+    margin: 0;
+    color: #88899a;
+    font-size: 10px
+}
+
+.saved-ai-start {
+    flex: 0 0 auto;
+    min-height: 36px;
+    font-size: 11px
+}
+
+.ai-quiz-empty {
+    padding: 22px;
+    border: 1px dashed #dedbea;
+    border-radius: 11px;
+    background: #fff;
+    text-align: center
+}
+
+.ai-quiz-empty>span {
+    color: #7468d4;
+    font-size: 22px
+}
+
+.ai-quiz-empty h3 {
+    margin: 8px 0 5px;
+    font: 700 13px var(--display)
+}
+
+.ai-quiz-empty p,
+.ai-quiz-error {
+    margin: 0;
+    color: #85869a;
+    font-size: 11px;
+    line-height: 1.6
+}
+
+.ai-quiz-error {
+    padding: 13px;
+    color: #b74350
+}
+
+@media(max-width:850px) {
+    .ai-quiz-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:560px) {
+    .ai-quiz-builder {
+        padding: 16px
+    }
+
+    .ai-quiz-controls {
+        grid-template-columns: 1fr
+    }
+
+    .ai-quiz-controls .button {
+        width: 100%
+    }
+
+    .ai-quiz-note {
+        margin-left: 0
+    }
+
+    .saved-ai-quiz-card {
+        align-items: flex-start;
+        flex-wrap: wrap
+    }
+
+    .saved-ai-quiz-copy {
+        width: calc(100% - 54px)
+    }
+
+    .saved-ai-start {
+        margin-left: 51px
+    }
+}
+
 /* Teacher portal */
 .teacher-content {
     max-width: 1240px
@@ -4077,3 +4288,15 @@ td:first-child {
     }
 }.teacher-question-row .mcq-fields{display:grid;gap:10px}.teacher-question-row .mcq-fields .dialog-two{grid-template-columns:repeat(2,minmax(0,1fr))}.submission-question{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid #efedf4}.submission-question>small{color:#85869a}.submission-question p{margin:3px 0;font-size:12px}.submission-question label{display:grid;gap:6px;font-size:12px}.submission-question input{max-width:180px;border:1px solid #e7e6ee;border-radius:8px;padding:9px}.grade-correct{color:#398362}.grade-incorrect{color:#c75d67}.teacher-question-row .theoretical-note{margin:0}
 @media(max-width:560px){.teacher-question-row .mcq-fields .dialog-two{grid-template-columns:1fr}}
+.dashboard-courses-heading{margin-top:24px}
+.dashboard-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.dashboard-course-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;background:#fff;border:1px solid #eeedf3;border-radius:12px}
+.dashboard-course-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;background:#f0edfb;color:#7565b2;font-size:17px}
+.dashboard-course-copy{flex:1;min-width:0}
+.dashboard-course-copy>span{font-size:9px;color:#918ca4;text-transform:uppercase;letter-spacing:.07em}
+.dashboard-course-copy h3{margin:3px 0;font:700 13px var(--display);color:#343345}
+.dashboard-course-copy small{font-size:10px;color:#89899a}
+.dashboard-course-card .button{white-space:nowrap;padding:8px 10px;font-size:10px}
+.dashboard-course-empty{grid-column:1/-1;padding:18px;background:#fff;border:1px solid #eeedf3;border-radius:12px}
+@media(max-width:760px){.dashboard-course-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.dashboard-course-card{align-items:flex-start;flex-wrap:wrap}.dashboard-course-card .button{margin-left:50px}}

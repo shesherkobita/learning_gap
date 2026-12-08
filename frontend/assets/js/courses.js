@@ -92,7 +92,7 @@ function render() {
     <div class="empty-course">
       <span>${activeTab === 'enrolled' ? '▤' : '⌕'}</span>
       <h3>${q ? 'No matching courses' : activeTab === 'enrolled' ? 'No courses yet' : 'No courses available'}</h3>
-      <p>${activeTab === 'enrolled' ? 'Explore the catalog and enroll in a course to get started.' : 'Try a different search or ask for a course you want to learn.'}</p>
+      <p>${activeTab === 'enrolled' ? 'Courses appear automatically when a teacher publishes an offer for your class and declared subjects.' : 'Try a different search or request a course that is not offered yet.'}</p>
       ${activeTab === 'enrolled' ? '<button class="button primary explore-inline">Explore courses</button>' : '<button class="button outline request-inline">Request a course</button>'}
     </div>
   `;
@@ -129,6 +129,8 @@ async function load() {
         }
         const data = await r.json();
         if (!r.ok) throw Error(data.detail || 'Could not load courses');
+
+        if (data.has_declaration === false) { location.replace('/student/course-declaration'); return; }
 
         catalog = data;
         $('#side-name').textContent = data.account.name;

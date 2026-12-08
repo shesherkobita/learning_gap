@@ -42,8 +42,8 @@
         <div class="welcome-row">
           <div><span class="eyebrow">COURSE MANAGEMENT</span>
             <h1>Your courses</h1>
-            <p>Add courses for a grade, then manage syllabi, materials, announcements, and assessments.</p>
-          </div><button class="button primary" id="new-class">＋ Add course</button>
+            <p>Add a class and a course from your teaching department. Matching students can then see it.</p>
+          </div><button type="button" class="button primary" id="new-class">＋ Add course</button>
         </div>
         <div id="teacher-class-grid" class="teacher-class-grid">
           <div class="loading-line">Loading your courses…</div>
@@ -51,16 +51,13 @@
         <dialog id="class-dialog" class="course-dialog teacher-dialog">
           <form id="class-form">
             <div class="dialog-heading">
-              <div><span class="eyebrow">COURSE DETAILS</span>
+            <div><span class="eyebrow">COURSE SETUP</span>
                 <h2 id="class-dialog-title">Add a course</h2>
               </div><button type="button" class="dialog-close" data-close="class-dialog">×</button>
-            </div><input type="hidden" name="course_id"><label>Course name<input name="title" required
-                minlength="2"></label><label>Description<textarea name="description" rows="2"
-                required></textarea></label>
-            <div class="dialog-two"><label>Department<input name="department" required></label><label>Class /
-                grade<input name="target_class" required></label></div><label>Syllabus<textarea name="syllabus" rows="5"
-                placeholder="Topics, schedule, learning goals"></textarea></label>
-            <div class="form-message" id="class-message" role="alert"></div><button class="button primary full">Add and publish course</button>
+            </div>
+            <label>Class<select name="grade" required><option value="">Choose a class</option><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option></select></label>
+            <label>Course<select name="subject_id" required disabled><option value="">Choose a class first</option></select></label>
+            <div class="form-message" id="class-message" role="alert"></div><button class="button primary full">Add course</button>
           </form>
         </dialog>
         <dialog id="class-content-dialog" class="course-dialog teacher-dialog wide-dialog">
@@ -79,7 +76,7 @@
     </main>
   </div>
   <div class="toast" id="toast"></div>
-  <script src="/assets/js/teacher-portal.js"></script>
+  <script src="/assets/js/teacher-portal.js?v=teacher-courses-2"></script>
 </body>
 
 </html>
